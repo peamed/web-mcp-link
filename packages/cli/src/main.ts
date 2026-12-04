@@ -15,6 +15,12 @@ import {
 	saveConfig,
 } from "./config.ts";
 import { connect, fetchDevices } from "./connection.ts";
+import {
+	backgroundText,
+	showBackgroundLogs,
+	startBackground,
+	stopBackground,
+} from "./daemon.ts";
 import { findPi, loadPi, piProblem } from "./pi.ts";
 import { initPolicy, loadPolicy, policyPath } from "./policy.ts";
 import {
@@ -34,6 +40,9 @@ const HELP = `web-mcp-link ${pkg.version}
 用法：
   web-mcp-link login <服务地址> <密钥>   登录 web-mcp-link 服务
   web-mcp-link start                     在前台运行
+  web-mcp-link start -d                  在后台运行（不依赖 systemd，适合 WSL）
+  web-mcp-link stop                      停止后台进程
+  web-mcp-link logs                      查看后台进程日志
   web-mcp-link service install           设置为后台运行（开机自启，立即启动）
   web-mcp-link service start|stop        启动/停止后台服务
   web-mcp-link service restart|status    重启/查看后台服务状态
@@ -53,6 +62,7 @@ const { values, positionals } = parseArgs({
 	allowPositionals: true,
 	options: {
 		name: { type: "string" },
+		background: { type: "boolean", short: "d" },
 		help: { type: "boolean", short: "h" },
 		version: { type: "boolean", short: "v" },
 	},
@@ -78,7 +88,18 @@ async function main([command, ...args]: string[]): Promise<void> {
 		case "login":
 			return login(args);
 		case "start":
+			if (values.background) {
+				requireConfig();
+				startBackground();
+				return;
+			}
 			return start();
+		case "stop":
+			stopBackground();
+			return;
+		case "logs":
+			showBackgroundLogs(Number(args[0]) || 50);
+			return;
 		case "service":
 			return service(args[0]);
 		case "status":
@@ -314,6 +335,7 @@ Pi：${piProblem(pi) ?? pi?.version}
 电脑名称：${config.deviceName}
 连接状态：${connection}
 开机自动运行：${serviceInstalled() ? "已开启" : "未开启"}
+后台进程：${backgroundText()}
 命令策略：${policy.enabled ? (policy.allowlistMode ? `白名单（${policy.allow.length} 条）` : `黑名单（${policy.deny.length} 条）`) : "已禁用所有命令"}（${policyPath()}）
 
 ${connectorHint(config)}`);

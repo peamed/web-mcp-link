@@ -43,7 +43,7 @@ pnpm cli login https://<服务地址> <设备密钥> --name <电脑名>
 | -------- | -------------------------- | ------------------------------ |
 | 前台     | `pnpm cli start`           | 调试用，关终端即断             |
 | 后台服务 | `pnpm cli service install` | systemd / launchd，开机自启    |
-| 后台进程 | `pnpm bg start`            | 不依赖 systemd，适合 WSL、容器 |
+| 后台进程 | `pnpm cli start -d`        | 不依赖 systemd，适合 WSL、容器 |
 
 后台服务的管理：
 
@@ -55,11 +55,13 @@ pnpm cli service uninstall     # 取消
 后台进程的管理（WSL 用这个）：
 
 ```bash
-pnpm bg start|stop|restart|status
-pnpm bg logs                   # 查看日志
+pnpm cli start -d              # 后台启动
+pnpm cli stop                  # 停止
+pnpm cli status                # 状态含后台进程
+pnpm cli logs [行数]           # 查看日志
 ```
 
-> WSL 默认没有 systemd 用户会话，`pnpm cli service install` 会失败，请用 `pnpm bg`。
+> WSL 默认没有 systemd 用户会话，`pnpm cli service install` 会失败，请用 `pnpm cli start -d`。
 
 设备密钥在账号页「我的电脑 → 添加电脑」生成。
 
@@ -84,8 +86,9 @@ pnpm cli start                 # 前台运行
 pnpm cli service install       # 后台服务 + 开机自启
 pnpm cli service status        # 后台服务状态
 pnpm cli service uninstall     # 取消后台服务
-pnpm bg start                  # 后台进程（WSL/无 systemd）
-pnpm bg status                 # 后台进程状态
+pnpm cli start -d              # 后台进程（WSL/无 systemd）
+pnpm cli stop                  # 停止后台进程
+pnpm cli logs                  # 后台进程日志
 pnpm cli rename <名称>          # 改电脑名
 pnpm cli login <地址> <密钥>    # 登录 / 换密钥
 pnpm cli policy                # 查看命令策略
@@ -104,7 +107,7 @@ pnpm lint:fix                  # 自动修格式
 ```bash
 pnpm cf:tail                    # 线上日志
 pnpm cf:list                    # 当前部署
-pnpm bg logs                    # 后台进程日志（.tmp/logs/bg.log）
+pnpm cli logs                   # 后台进程日志（.tmp/logs/bg.log）
 pnpm wr <任意 wrangler 命令>     # 其他 wrangler 操作
 ```
 

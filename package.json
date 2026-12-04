@@ -22,7 +22,8 @@
 		"cf:whoami": "pnpm --dir packages/server exec wrangler whoami",
 		"cf:tail": "pnpm --dir packages/server exec wrangler tail",
 		"cf:list": "pnpm --dir packages/server exec wrangler deployments list --name web-mcp-link",
-		"cf:secret": "pnpm --dir packages/server exec wrangler secret put ADMIN_KEY"
+		"cf:secret": "pnpm --dir packages/server exec wrangler secret put ADMIN_KEY",
+		"bg": "bash scripts/background.sh"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.8",

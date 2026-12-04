@@ -35,9 +35,31 @@ pnpm deploy         # 免费套餐 + 无 R2
 
 ```bash
 pnpm cli login https://<服务地址> <设备密钥> --name <电脑名>
-pnpm cli start                 # 前台运行
-pnpm cli service install       # 开机自启（长期用）
 ```
+
+运行方式三选一：
+
+| 方式     | 命令                       | 说明                           |
+| -------- | -------------------------- | ------------------------------ |
+| 前台     | `pnpm cli start`           | 调试用，关终端即断             |
+| 后台服务 | `pnpm cli service install` | systemd / launchd，开机自启    |
+| 后台进程 | `pnpm bg start`            | 不依赖 systemd，适合 WSL、容器 |
+
+后台服务的管理：
+
+```bash
+pnpm cli service start|stop|restart|status
+pnpm cli service uninstall     # 取消
+```
+
+后台进程的管理（WSL 用这个）：
+
+```bash
+pnpm bg start|stop|restart|status
+pnpm bg logs                   # 查看日志
+```
+
+> WSL 默认没有 systemd 用户会话，`pnpm cli service install` 会失败，请用 `pnpm bg`。
 
 设备密钥在账号页「我的电脑 → 添加电脑」生成。
 
@@ -59,8 +81,11 @@ pnpm add -g --ignore-scripts @earendil-works/pi-coding-agent
 ```bash
 pnpm cli status                # 状态（版本、Pi、连接、策略）
 pnpm cli start                 # 前台运行
-pnpm cli service install       # 开机自启
-pnpm cli service uninstall     # 取消自启
+pnpm cli service install       # 后台服务 + 开机自启
+pnpm cli service status        # 后台服务状态
+pnpm cli service uninstall     # 取消后台服务
+pnpm bg start                  # 后台进程（WSL/无 systemd）
+pnpm bg status                 # 后台进程状态
 pnpm cli rename <名称>          # 改电脑名
 pnpm cli login <地址> <密钥>    # 登录 / 换密钥
 pnpm cli policy                # 查看命令策略

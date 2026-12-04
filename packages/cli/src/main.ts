@@ -18,6 +18,7 @@ import { connect, fetchDevices } from "./connection.ts";
 import { findPi, loadPi, piProblem } from "./pi.ts";
 import { initPolicy, loadPolicy, policyPath } from "./policy.ts";
 import {
+	controlService,
 	installService,
 	serviceInstalled,
 	serviceLogHint,
@@ -33,8 +34,10 @@ const HELP = `web-mcp-link ${pkg.version}
 用法：
   web-mcp-link login <服务地址> <密钥>   登录 web-mcp-link 服务
   web-mcp-link start                     在前台运行
-  web-mcp-link service install           开机后自动在后台运行
-  web-mcp-link service uninstall         取消开机自动运行
+  web-mcp-link service install           设置为后台运行（开机自启，立即启动）
+  web-mcp-link service start|stop        启动/停止后台服务
+  web-mcp-link service restart|status    重启/查看后台服务状态
+  web-mcp-link service uninstall         取消后台运行
   web-mcp-link status                    查看连接状态
   web-mcp-link policy [init]             查看/生成命令安全策略配置
   web-mcp-link rename <电脑名称>         修改电脑名称
@@ -251,9 +254,18 @@ function service(action: string | undefined): void {
 		}
 	} else if (action === "uninstall") {
 		uninstallService();
-		console.log("已取消开机自动运行，后台进程已停止");
+		console.log("已取消后台运行，进程已停止");
+	} else if (
+		action === "start" ||
+		action === "stop" ||
+		action === "restart" ||
+		action === "status"
+	) {
+		controlService(action);
 	} else {
-		throw new Error("用法：web-mcp-link service install | uninstall");
+		throw new Error(
+			"用法：web-mcp-link service install | uninstall | start | stop | restart | status",
+		);
 	}
 }
 

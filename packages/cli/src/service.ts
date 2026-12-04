@@ -250,3 +250,65 @@ function windowsTask(): string {
 </Task>
 `;
 }
+
+/** 后台服务的操作：启动、停止、重启、查看状态。 */
+export function controlService(
+	action: "start" | "stop" | "restart" | "status",
+): void {
+	if (!serviceInstalled()) {
+		throw new Error(
+			"还没有设置为后台运行。先运行：web-mcp-link service install",
+		);
+	}
+	switch (process.platform) {
+		case "linux":
+			execFileSync(
+				"systemctl",
+				action === "status"
+					? ["--user", "status", `${NAME}.service`, "--no-pager"]
+					: ["--user", action, `${NAME}.service`],
+				{ stdio: action === "status" ? "inherit" : undefined },
+			);
+			return;
+		case "darwin": {
+			const target = `${launchdDomain()}/${LABEL}`;
+			if (action === "status") {
+				execFileSync("launchctl", ["print", target], { stdio: "inherit" });
+				return;
+			}
+			if (action === "stop") {
+				execFileSync("launchctl", ["bootout", target]);
+				return;
+			}
+			if (action === "restart") {
+				try {
+					execFileSync("launchctl", ["bootout", target]);
+				} catch {
+					// 未在运行时忽略
+				}
+			}
+			execFileSync("launchctl", [
+				"bootstrap",
+				launchdDomain(),
+				launchdPlistPath(),
+			]);
+			return;
+		}
+		case "win32": {
+			if (action === "status") {
+				execFileSync("schtasks", ["/Query", "/TN", NAME, "/V", "/FO", "LIST"], {
+					stdio: "inherit",
+				});
+				return;
+			}
+			if (action === "stop") {
+				endWindowsTask();
+				return;
+			}
+			execFileSync("schtasks", ["/Run", "/TN", NAME]);
+			return;
+		}
+		default:
+			throw new Error(`暂不支持在 ${process.platform} 上控制后台服务`);
+	}
+}

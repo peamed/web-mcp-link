@@ -16,7 +16,13 @@
 		"test": "node --test packages/cli/src/*.test.ts",
 		"lint": "pnpm exec biome check .",
 		"lint:fix": "pnpm exec biome check --write .",
-		"admin": "bash scripts/admin.sh"
+		"admin": "bash scripts/admin.sh",
+		"wr": "pnpm --dir packages/server exec wrangler",
+		"cf:login": "pnpm --dir packages/server exec wrangler login --device",
+		"cf:whoami": "pnpm --dir packages/server exec wrangler whoami",
+		"cf:tail": "pnpm --dir packages/server exec wrangler tail",
+		"cf:list": "pnpm --dir packages/server exec wrangler deployments list --name web-mcp-link",
+		"cf:secret": "pnpm --dir packages/server exec wrangler secret put ADMIN_KEY"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.8",

@@ -24,7 +24,7 @@ echo "[3/3] 环境检查..."
 
 echo
 echo "=== 下一步 ==="
-echo "1. 部署服务端：参考 README「服务端部署」，或用 pnpm --dir packages/server dev 本地调试"
-echo "2. 连接电脑：web-mcp-link login <服务地址> <密钥>，然后 web-mcp-link start"
-echo "3. 加固命令：编辑 ~/.web-mcp-link/policy.json（web-mcp-link policy 查看）"
+echo "1. 部署：pnpm cf:login && pnpm preflight && pnpm deploy"
+echo "2. 连接电脑：pnpm cli login <服务地址> <密钥>，然后 pnpm cli start"
+echo "3. 加固命令：pnpm cli policy，编辑 ~/.web-mcp-link/policy.json"
 echo "4. 接入网页 AI：账号页「连接网页版 AI」"

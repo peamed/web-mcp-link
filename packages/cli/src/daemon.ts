@@ -9,6 +9,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { LOG_DIR } from "./config.ts";
+import { IS_DEFAULT_PROFILE, PROFILE } from "./profile.ts";
 
 /**
  * 不依赖 systemd 的后台运行：WSL、容器等没有用户级 systemd 的环境用这个。
@@ -62,7 +63,9 @@ export function startBackground(): number {
 	}
 	const fd = openSync(BG_LOG_FILE, "a");
 	try {
-		const child = spawn(process.execPath, [entry, "start"], {
+		// 子进程必须带上 profile，否则后台跑的是默认 profile
+		const profileArgs = IS_DEFAULT_PROFILE ? [] : ["--profile", PROFILE];
+		const child = spawn(process.execPath, [entry, ...profileArgs, "start"], {
 			detached: true,
 			stdio: ["ignore", fd, fd],
 		});

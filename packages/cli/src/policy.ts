@@ -56,7 +56,7 @@ export function loadPolicy(): CommandPolicy {
 	}
 	try {
 		const raw = JSON.parse(
-			readFileSync(POLICY_PATH, "utf8"),
+			readFileSync(path, "utf8"),
 		) as Partial<CommandPolicy>;
 		return {
 			enabled: raw.enabled ?? DEFAULT_POLICY.enabled,
@@ -113,9 +113,9 @@ export function checkCommand(
 	return { action: "allow" };
 }
 
-/** 返回策略文件的路径，供 status/help 展示。 */
+/** 返回实际生效的策略文件路径（具名 profile 可能沿用默认 profile 的）。 */
 export function policyPath(): string {
-	return POLICY_PATH;
+	return readPath() ?? POLICY_PATH;
 }
 
 /** 把默认策略写入配置文件；已存在时返回 false。 */

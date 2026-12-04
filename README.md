@@ -103,6 +103,21 @@ web-mcp-link start
 
 换到新对话后，可以请 AI 在原电脑的原目录查找最近的 Pi 委派，再选一条继续。
 
+## 常用操作
+
+日常运维（启动/停止、命令策略、账号密钥、部署、排错）见 **[docs/OPERATIONS.md](docs/OPERATIONS.md)**。
+
+常用短命令：
+
+```bash
+pnpm cli status      # 连接状态
+pnpm cli start       # 前台运行
+pnpm cli service install  # 开机自启
+pnpm cli policy      # 命令策略
+pnpm preflight       # 部署前检查
+pnpm deploy          # 部署（--nor2 方案）
+```
+
 ## 出处与致谢
 
 本项目派生自 **cr-zhichen/pi-bridge**（MIT，派生起点 commit `c0f0ba2` / v0.12.1）。

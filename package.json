@@ -3,6 +3,20 @@
 	"private": true,
 	"type": "module",
 	"packageManager": "pnpm@10.17.0",
+	"scripts": {
+		"cli": "node packages/cli/src/main.ts",
+		"setup": "bash scripts/setup.sh",
+		"check-env": "bash scripts/check.sh",
+		"preflight": "bash scripts/preflight.sh",
+		"deploy": "bash scripts/deploy.sh --nor2",
+		"deploy:free": "bash scripts/deploy.sh --free",
+		"deploy:full": "bash scripts/deploy.sh",
+		"dev": "bash scripts/dev.sh",
+		"typecheck": "pnpm --dir packages/cli typecheck && pnpm --dir packages/server typecheck",
+		"test": "node --test packages/cli/src/*.test.ts",
+		"lint": "pnpm exec biome check .",
+		"lint:fix": "pnpm exec biome check --write ."
+	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.8",
 		"typescript": "^7.0.2"

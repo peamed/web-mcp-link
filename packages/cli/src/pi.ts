@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
+import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
@@ -84,8 +85,11 @@ export async function loadPi(pi: LocalPi): Promise<PiSdk> {
 }
 
 function findDependency(piDir: string, name: string): string {
+	// pnpm 把 Pi 装在符号链接后面，依赖在真实路径的上一层 node_modules 里，
+	// 因此先解析真实路径再查。
+	const realDir = realpathSync(piDir);
 	const searchPaths =
-		createRequire(join(piDir, "package.json")).resolve.paths(name) ?? [];
+		createRequire(join(realDir, "package.json")).resolve.paths(name) ?? [];
 	const dir = searchPaths
 		.map((path) => join(path, name))
 		.find((path) => readPackage(path)?.name === name);
@@ -116,6 +120,14 @@ function packageOf(command: string): LocalPi | undefined {
 		}
 	}
 	const bin = dirname(real);
+	// pnpm 全局安装把包装在 global/<版本>/<哈希>/node_modules 下，
+	// 命令本身是 shell shim，向上查找找不到包，这里补上常见的全局布局。
+	for (const modules of globalModuleDirs(bin)) {
+		const found = piAt(join(modules, PACKAGE));
+		if (found) {
+			return found;
+		}
+	}
 	const npmWindows = piAt(join(bin, "node_modules", PACKAGE));
 	if (npmWindows) {
 		return npmWindows;
@@ -154,5 +166,31 @@ function readPackage(dir: string): Manifest | undefined {
 		) as Manifest;
 	} catch {
 		return undefined;
+	}
+}
+
+/** 本机可能的全局 node_modules 目录，兼容 npm 前缀与 pnpm 的 global 布局。 */
+function globalModuleDirs(bin: string): string[] {
+	const dirs = [
+		join(bin, "node_modules"),
+		join(dirname(bin), "lib", "node_modules"),
+		join(dirname(bin), "node_modules"),
+	];
+	const pnpmGlobal = join(homedir(), ".local/share/pnpm/global");
+	for (const version of safeReaddir(pnpmGlobal)) {
+		const versionDir = join(pnpmGlobal, version);
+		dirs.push(join(versionDir, "node_modules"));
+		for (const hash of safeReaddir(versionDir)) {
+			dirs.push(join(versionDir, hash, "node_modules"));
+		}
+	}
+	return dirs.filter((dir) => existsSync(join(dir, PACKAGE)));
+}
+
+function safeReaddir(dir: string): string[] {
+	try {
+		return readdirSync(dir);
+	} catch {
+		return [];
 	}
 }

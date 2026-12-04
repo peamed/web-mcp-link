@@ -725,6 +725,11 @@ for (const form of document.querySelectorAll(".password-form")) {
 			await api("me/password", { current: current.value, next: newPassword.value });
 			form.reset();
 			if (form.id === "password-form") closeModal("modal-password");
+			// 初始密码修改后若带着 next（例如 OAuth 授权页），继续原来的流程
+			if (next) {
+				location.replace(next);
+				return;
+			}
 			toast("密码已修改");
 		});
 	};

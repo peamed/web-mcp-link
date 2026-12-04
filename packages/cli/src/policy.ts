@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DATA_DIR } from "./config.ts";
+import { DATA_DIR, HOME_DIR, IS_DEFAULT_PROFILE } from "./profile.ts";
 
 /**
  * 命令安全策略。
@@ -39,10 +39,19 @@ const DEFAULT_POLICY: CommandPolicy = {
 };
 
 const POLICY_PATH = join(DATA_DIR, "policy.json");
+/** 具名 profile 没有自己的策略时，沿用默认 profile 的配置。 */
+const FALLBACK_PATH = join(HOME_DIR, "policy.json");
+
+function readPath(): string | undefined {
+	if (existsSync(POLICY_PATH)) return POLICY_PATH;
+	if (!IS_DEFAULT_PROFILE && existsSync(FALLBACK_PATH)) return FALLBACK_PATH;
+	return undefined;
+}
 
 /** 加载策略配置。文件不存在时返回默认策略；格式错误时抛出可读错误。 */
 export function loadPolicy(): CommandPolicy {
-	if (!existsSync(POLICY_PATH)) {
+	const path = readPath();
+	if (!path) {
 		return structuredClone(DEFAULT_POLICY);
 	}
 	try {
@@ -57,7 +66,7 @@ export function loadPolicy(): CommandPolicy {
 		};
 	} catch (error) {
 		throw new Error(
-			`命令策略配置无效（${POLICY_PATH}）：${error instanceof Error ? error.message : error}`,
+			`命令策略配置无效（${path}）：${error instanceof Error ? error.message : error}`,
 		);
 	}
 }

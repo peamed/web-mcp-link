@@ -111,6 +111,39 @@ pnpm cli logs                   # 后台进程日志（.tmp/logs/bg.log）
 pnpm wr <任意 wrangler 命令>     # 其他 wrangler 操作
 ```
 
+## 多账号（profile）
+
+一台机器可以同时属于多个账号，例如主账号用于自己、另开一个只给 agent 用。每个 profile 的配置、日志、后台服务互相独立，可同时运行。
+
+```bash
+# 主账号（默认 profile）
+pnpm cli login <服务地址> <主账号设备密钥>
+pnpm cli start -d
+
+# agent 账号（独立 profile）
+pnpm cli --profile agent login <服务地址> <agent账号设备密钥>
+pnpm cli --profile agent start -d
+```
+
+`--profile <名称>` 也可用环境变量 `WEB_MCP_LINK_PROFILE`。名称只能是小写字母、数字、`-`、`_`。
+
+| 项       | 默认 profile                  | 具名 profile                                  |
+| -------- | ----------------------------- | --------------------------------------------- |
+| 配置     | `~/.web-mcp-link/config.json` | `~/.web-mcp-link/profiles/<名称>/config.json` |
+| 命令策略 | `~/.web-mcp-link/policy.json` | 同目录；不存在时沿用默认 profile 的           |
+| 日志     | `.tmp/logs/default/`          | `.tmp/logs/<名称>/`                           |
+| 后台服务 | `web-mcp-link`                | `web-mcp-link-<名称>`                         |
+
+```bash
+pnpm cli --profile agent status          # 查看该 profile 状态
+pnpm cli --profile agent stop            # 停止
+pnpm cli --profile agent logs            # 日志
+pnpm cli --profile agent policy          # 该 profile 的策略
+pnpm cli --profile agent service install # 独立的后台服务
+```
+
+每个 profile 有独立的 deviceId，因此在账号页显示为不同的电脑。
+
 ## Pi 的 MCP 与 Skill
 
 网页 AI 通过 `call` 只能用 Pi 已经装好的东西。给 Pi 装 MCP 服务器或 Skill 后，**重启 CLI** 才会生效：

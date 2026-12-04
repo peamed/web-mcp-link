@@ -23,6 +23,7 @@ import {
 } from "./daemon.ts";
 import { findPi, loadPi, piProblem } from "./pi.ts";
 import { initPolicy, loadPolicy, policyPath } from "./policy.ts";
+import { PROFILE } from "./profile.ts";
 import {
 	controlService,
 	installService,
@@ -54,6 +55,7 @@ const HELP = `web-mcp-link ${pkg.version}
 
 选项：
   --name <电脑名称>   登录时指定电脑名称，不指定时第一次登录会询问
+  --profile <名称>    使用独立的 profile（配置、日志、后台服务互不干扰）
   -h, --help          显示帮助
   -v, --version       显示版本
 `;
@@ -62,6 +64,7 @@ const { values, positionals } = parseArgs({
 	allowPositionals: true,
 	options: {
 		name: { type: "string" },
+		profile: { type: "string" },
 		background: { type: "boolean", short: "d" },
 		help: { type: "boolean", short: "h" },
 		version: { type: "boolean", short: "v" },
@@ -330,6 +333,7 @@ async function status(): Promise<void> {
 			? `${pkg.version}（可更新到 ${latest}，运行 web-mcp-link update）`
 			: pkg.version;
 	console.log(`版本：${version}
+Profile：${PROFILE}
 Pi：${piProblem(pi) ?? pi?.version}
 服务地址：${config.server}
 电脑名称：${config.deviceName}

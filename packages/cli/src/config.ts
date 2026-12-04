@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir, hostname } from "node:os";
+import { hostname } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { DeviceInfo } from "../../server/src/protocol.ts";
+import { DATA_DIR, HOME_DIR, PROFILE } from "./profile.ts";
 
-/** 配置与密钥。日志不在这里，见 LOG_DIR。 */
-export const DATA_DIR = join(homedir(), ".web-mcp-link");
+export { DATA_DIR, PROFILE };
 
 /** 从源码运行时日志放在仓库的 .tmp/logs，安装为 npm 包后回落到 DATA_DIR/logs。 */
 function resolveLogDir(): string {
@@ -19,7 +19,7 @@ function resolveLogDir(): string {
 					JSON.parse(readFileSync(manifest, "utf8")) as { name?: string }
 				).name;
 				if (name === "web-mcp-link-workspace") {
-					return join(dir, ".tmp", "logs");
+					return join(dir, ".tmp", "logs", PROFILE);
 				}
 			}
 			const parent = dirname(dir);
@@ -29,7 +29,7 @@ function resolveLogDir(): string {
 	} catch {
 		// 读取失败时用全局目录
 	}
-	return join(DATA_DIR, "logs");
+	return join(HOME_DIR, "logs", PROFILE);
 }
 
 export const LOG_DIR = resolveLogDir();

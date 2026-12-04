@@ -824,11 +824,15 @@ $("add-form").onsubmit = async (event) => {
 	try {
 		const name = $("add-name").value.trim();
 		const { key, token } = await api("me/keys", { name, type: "device" });
+		// 部署可以用环境变量覆盖命令，源码运行与 npm 安装的命令不同
+		const hint = window.__CLI_HINT || {};
+		const install = hint.install || "pnpm add -g web-mcp-link";
+		const cli = hint.command || "web-mcp-link";
 		const commands = [
-			["安装（已安装可跳过）", "npm install -g web-mcp-link"],
-			["登录", "web-mcp-link login " + location.origin + " " + token + (name ? " --name " + shellQuote(name) : "")],
-			["启动", "web-mcp-link start",
-				el("p", { className: "note" }, "如需开机自启，改用 ", el("code", { textContent: "web-mcp-link service install" }))],
+			["安装（已安装可跳过）", install],
+			["登录", cli + " login " + location.origin + " " + token + (name ? " --name " + shellQuote(name) : "")],
+			["启动", cli + " start",
+				el("p", { className: "note" }, "如需开机自启，改用 ", el("code", { textContent: cli + " service install" }))],
 		];
 		$("add-steps").replaceChildren(...commands.map(([label, command, note]) =>
 			el("li", {}, el("div", {}, el("span", { className: "label", textContent: label }), copyRow(command, true), note))));
@@ -873,3 +877,20 @@ if (isLoginPage) {
 </body>
 </html>
 `;
+
+/** 账号页 HTML；把部署相关的命令提示注入页面。 */
+export function accountPageHtml(env: Env): string {
+	const vars = env as Env & {
+		CLI_COMMAND?: string;
+		CLI_INSTALL_COMMAND?: string;
+	};
+	const hint = {
+		command: vars.CLI_COMMAND?.trim() || undefined,
+		install: vars.CLI_INSTALL_COMMAND?.trim() || undefined,
+	};
+	const payload = JSON.stringify(hint).replaceAll("<", "\\u003c");
+	return ACCOUNT_PAGE.replace(
+		"</head>",
+		`<script>window.__CLI_HINT=${payload}</script></head>`,
+	);
+}

@@ -1,5 +1,5 @@
 import { emailFeatures, handleAccountEmail } from "./account-email.ts";
-import { ACCOUNT_PAGE } from "./account-page.ts";
+import { accountPageHtml } from "./account-page.ts";
 import { handleAuthorize } from "./authorize.ts";
 import { normalizeEmail } from "./email-challenges.ts";
 import { jsonError, notFound, readJson } from "./http.ts";
@@ -69,11 +69,11 @@ export async function handleAccount(
 	}
 	if (request.method === "GET" && parts.length === 1) {
 		if (first === "login") {
-			return htmlResponse(ACCOUNT_PAGE);
+			return htmlResponse(accountPageHtml(env));
 		}
 		if (first === "account") {
 			return (await currentSession(request, registry))
-				? htmlResponse(ACCOUNT_PAGE)
+				? htmlResponse(accountPageHtml(env))
 				: redirect(`/login${new URL(request.url).search}`);
 		}
 	}

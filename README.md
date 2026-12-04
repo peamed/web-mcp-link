@@ -29,6 +29,13 @@ pnpm deploy:cf         # 免费套餐 + 无 R2
 
 **Secret**：`ADMIN_KEY` 必填。改配置：`pnpm cf:secret`。
 
+账号页「添加电脑」显示的命令可通过两个变量定制（部署时从 `.deploy.env` 读取并设为 Secret）：
+
+| 变量                  | 作用              | 默认                       |
+| --------------------- | ----------------- | -------------------------- |
+| `CLI_COMMAND`         | 登录/启动命令前缀 | `web-mcp-link`             |
+| `CLI_INSTALL_COMMAND` | 安装命令          | `pnpm add -g web-mcp-link` |
+
 ## 连接电脑
 
 需要 [Pi](https://pi.dev) ≥ 0.99 与 Node ≥ 22.19。

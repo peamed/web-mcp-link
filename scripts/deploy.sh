@@ -100,7 +100,7 @@ echo "设置 ADMIN_KEY 为 Secret..."
 printf '%s' "$ADMIN_KEY" | (cd "$SERVER_DIR" && "$WRANGLER" secret put ADMIN_KEY -c "$CONFIG")
 
 # 账号页「添加电脑」显示的命令提示（可选）：源码运行与 npm 安装的命令不同
-for name in CLI_COMMAND CLI_INSTALL_COMMAND; do
+for name in CLI_COMMAND CLI_INSTALL_COMMAND CLI_PROJECT_PATH; do
   value="${!name:-}"
   if [ -n "$value" ]; then
     printf '%s' "$value" | (cd "$SERVER_DIR" && "$WRANGLER" secret put "$name" -c "$CONFIG" >/dev/null)

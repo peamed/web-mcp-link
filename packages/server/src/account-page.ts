@@ -271,7 +271,7 @@ ${EMAIL_AUTH_VIEWS}
 <dialog class="modal" id="modal-add" aria-labelledby="add-title">
 	<div class="modal-body">
 		<div class="modal-head">
-			<div><h3 id="add-title">添加电脑</h3><p class="sub">需先安装 Node.js 22.19+ 和 Pi。</p></div>
+			<div><h3 id="add-title">添加电脑</h3><p class="sub" id="add-sub">需先安装 Node.js 22.19+ 和 Pi。</p></div>
 			<button type="button" class="link" data-close>关闭</button>
 		</div>
 		<form id="add-form">
@@ -828,6 +828,14 @@ $("add-form").onsubmit = async (event) => {
 		const hint = window.__CLI_HINT || {};
 		const install = hint.install || "pnpm add -g web-mcp-link";
 		const cli = hint.command || "web-mcp-link";
+		// 目录只在顶部说明一次，命令里不再重复
+		if (hint.path) {
+			$("add-sub").replaceChildren(
+				"需先安装 Node.js 22.19+ 和 Pi。命令在 ",
+				el("code", { textContent: hint.path }),
+				" 目录下执行。",
+			);
+		}
 		const commands = [
 			["安装（已安装可跳过）", install],
 			["登录", cli + " login " + location.origin + " " + token + (name ? " --name " + shellQuote(name) : "")],
@@ -883,10 +891,12 @@ export function accountPageHtml(env: Env): string {
 	const vars = env as Env & {
 		CLI_COMMAND?: string;
 		CLI_INSTALL_COMMAND?: string;
+		CLI_PROJECT_PATH?: string;
 	};
 	const hint = {
 		command: vars.CLI_COMMAND?.trim() || undefined,
 		install: vars.CLI_INSTALL_COMMAND?.trim() || undefined,
+		path: vars.CLI_PROJECT_PATH?.trim() || undefined,
 	};
 	const payload = JSON.stringify(hint).replaceAll("<", "\\u003c");
 	return ACCOUNT_PAGE.replace(

@@ -111,6 +111,33 @@ pnpm cli logs                   # 后台进程日志（.tmp/logs/bg.log）
 pnpm wr <任意 wrangler 命令>     # 其他 wrangler 操作
 ```
 
+## Pi 的 MCP 与 Skill
+
+网页 AI 通过 `call` 只能用 Pi 已经装好的东西。给 Pi 装 MCP 服务器或 Skill 后，**重启 CLI** 才会生效：
+
+```bash
+pnpm cli stop && pnpm cli start -d
+```
+
+MCP（配置 `~/.pi/agent/mcp.json`）：
+
+```bash
+pi mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem ~/projects
+pi mcp add docs --url https://example.com/mcp --bearer-token-env-var DOCS_TOKEN
+pi mcp list
+```
+
+默认 `exposure` 是 `codemode`，工具对模型不可见。要让网页 AI 直接调用，在条目里加 `"exposure": "direct"`。
+
+Skill（目录含 `SKILL.md`）：
+
+```bash
+mkdir -p ~/.pi/agent/skills/my-skill   # 用户级
+# 或 <项目>/.pi/skills/my-skill        # 项目级，需要项目信任，SDK 场景通常不生效
+```
+
+装好后 `open_session` 会列出 Skills，`list_capabilities` 会列出 MCP 工具（名称为 `mcp__<服务器>__<工具>`）。
+
 ## 命令策略
 
 `run` 默认拦截破坏性命令。配置在 `~/.web-mcp-link/policy.json`，改完立即生效。

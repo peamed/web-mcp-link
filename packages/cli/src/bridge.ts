@@ -4,6 +4,7 @@ import {
 	mkdirSync,
 	openSync,
 	readdirSync,
+	readFileSync,
 	realpathSync,
 	rmSync,
 	statSync,
@@ -277,6 +278,7 @@ export class Bridge {
 			pi.dispose();
 			throw error;
 		}
+		await waitForMcpTools(pi);
 		return pi;
 	}
 
@@ -921,4 +923,59 @@ function describe(request: Request): string {
 
 export function log(message: string): void {
 	console.log(`[${new Date().toLocaleString()}] ${message}`);
+}
+
+/**
+ * MCP 服务器是异步连接的：等到工具数量稳定下来再返回，
+ * 否则 open_session 之后的 list_capabilities 会看不到工具。
+ */
+async function waitForMcpTools(
+	pi: AgentSession,
+	timeoutMs = 25_000,
+): Promise<void> {
+	if (!hasMcpServers()) {
+		return;
+	}
+	const count = () =>
+		pi.getAllTools().filter((tool) => tool.name.startsWith("mcp__")).length;
+	const deadline = Date.now() + timeoutMs;
+	let last = count();
+	let stableSince = Date.now();
+	while (Date.now() < deadline) {
+		await sleep(300);
+		const now = count();
+		if (now !== last) {
+			last = now;
+			stableSince = Date.now();
+			continue;
+		}
+		// 一个都没连上时别等满：多半是服务不可用
+		if (now === 0 && Date.now() - stableSince >= 8_000) {
+			return;
+		}
+		// 已有工具且数量稳定，认为连接完成
+		if (now > 0 && Date.now() - stableSince >= 3_000) {
+			return;
+		}
+	}
+}
+
+/** 是否配置了至少一个 MCP 服务器。 */
+function hasMcpServers(): boolean {
+	for (const file of [
+		join(homedir(), ".pi", "agent", "mcp.json"),
+		join(process.cwd(), ".pi", "mcp.json"),
+	]) {
+		try {
+			const parsed = JSON.parse(readFileSync(file, "utf8")) as {
+				mcpServers?: Record<string, unknown>;
+			};
+			if (Object.keys(parsed.mcpServers ?? {}).length > 0) {
+				return true;
+			}
+		} catch {
+			// 文件不存在或格式错误：当作没有配置
+		}
+	}
+	return false;
 }

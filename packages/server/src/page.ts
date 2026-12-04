@@ -473,9 +473,9 @@ export function platformName(platform: string): string {
 	return PLATFORM_NAMES[platform] ?? platform;
 }
 
-export const BRAND = `<div class="brand"><span class="logo">π</span>pi-bridge</div>`;
+export const BRAND = `<div class="brand"><span class="logo">π</span>web-mcp-link</div>`;
 
-const PROJECT_URL = "https://github.com/cr-zhichen/pi-bridge";
+const PROJECT_URL = "https://github.com/cr-zhichen/web-mcp-link";
 const PROJECT_LABEL = "GitHub 仓库";
 
 function githubIcon(size: number): string {

@@ -1,17 +1,11 @@
 {
-	"name": "@zgccrui/pi-bridge",
+	"name": "web-mcp-link",
 	"version": "0.12.1",
 	"description": "让网页版 AI 调用本机 Pi 的工具、Skills 和 MCP",
 	"license": "MIT",
-	"homepage": "https://github.com/cr-zhichen/pi-bridge#readme",
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/cr-zhichen/pi-bridge.git",
-		"directory": "packages/cli"
-	},
 	"type": "module",
 	"bin": {
-		"pi-bridge": "src/main.ts"
+		"web-mcp-link": "src/main.ts"
 	},
 	"engines": {
 		"node": ">=22.19.0"

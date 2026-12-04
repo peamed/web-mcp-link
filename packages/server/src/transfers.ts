@@ -113,6 +113,10 @@ async function upload(
 	}
 	const key = objectKey(fileId);
 	const bucket = env.TRANSFER_FILES;
+	// 未绑定 R2 的部署（免费且没有绑卡）不支持临时文件
+	if (!bucket) {
+		return jsonError("此服务未启用临时文件传输", 404);
+	}
 	const slot = await bucket.head(key);
 	const { userId, fileName, tokenHash } = slot?.customMetadata ?? {};
 	if (
@@ -206,6 +210,9 @@ async function download(env: Env, url: URL, fileId: string): Promise<Response> {
 	}
 	const key = objectKey(fileId);
 	const bucket = env.TRANSFER_FILES;
+	if (!bucket) {
+		return notFound();
+	}
 	const meta = await bucket.head(key);
 	const { userId, downloadSecret: secret } = meta?.customMetadata ?? {};
 	if (

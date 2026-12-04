@@ -4,7 +4,7 @@ import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import type { DeviceInfo } from "../../server/src/protocol.ts";
 
-export const DATA_DIR = join(homedir(), ".pi-bridge");
+export const DATA_DIR = join(homedir(), ".web-mcp-link");
 export const JOBS_DIR = join(DATA_DIR, "jobs");
 export const SERVICE_LOG = join(DATA_DIR, "service.log");
 const CONFIG_PATH = join(DATA_DIR, "config.json");

@@ -25,7 +25,7 @@ import type { Result } from "./user-hub.ts";
 
 const WAIT_SECONDS = WAIT_MS / 1000;
 
-const INSTRUCTIONS = `pi-bridge 让你在用户的电脑上读写文件、运行命令，并使用电脑上 Pi 已安装的工具和 Skills。
+const INSTRUCTIONS = `web-mcp-link 让你在用户的电脑上读写文件、运行命令，并使用电脑上 Pi 已安装的工具和 Skills。
 
 1. 操作电脑前，先调用 open_session 打开目录，需要 session_id 时使用它返回的值。
 2. open_session 会列出该目录适用的项目说明文件（如 AGENTS.md），开始工作前先用 call 调用 read 读取它们。
@@ -53,7 +53,7 @@ function buildServer(
 	connectorId: string,
 ): McpServer {
 	const server = new McpServer(
-		{ name: "pi-bridge", version: pkg.version },
+		{ name: "web-mcp-link", version: pkg.version },
 		{ instructions: INSTRUCTIONS },
 	);
 	const hub = hubOf(env, userId);
@@ -110,7 +110,7 @@ function buildServer(
 				`目录：${result.result.cwd}`,
 			];
 			if (hasModels === undefined) {
-				lines.push("Pi 委派：请更新本机 pi-bridge 后使用。");
+				lines.push("Pi 委派：请更新本机 web-mcp-link 后使用。");
 			} else {
 				lines.push(
 					`Pi 委派：${delegationEnabled ? "已开启" : "已关闭"}`,
@@ -339,10 +339,41 @@ function buildServer(
 
 function registerTransferTools(
 	server: McpServer,
-	bucket: R2Bucket,
+	bucket: R2Bucket | undefined,
 	origin: string,
 	userId: string,
 ): void {
+	// 没有绑定 R2 的部署：注册占位工具，返回明确提示而不是运行时报错。
+	if (!bucket) {
+		const disabled =
+			"此服务未启用临时文件传输（部署时没有绑定 R2）。读写文件、执行命令和 Pi 委派不受影响。";
+		for (const [name, title, description] of [
+			[
+				"create_upload",
+				"申请上传临时文件",
+				"为一个文件申请临时上传地址和令牌。按结果中的用法发送文件，上传成功后可获取下载链接。",
+			],
+			[
+				"get_download_link",
+				"获取下载链接",
+				"为已上传且仍在保留期内的临时文件获取新的下载链接。",
+			],
+			["expire_file", "删除临时文件", "删除暂存的文件并立即使下载链接失效。"],
+		] as const) {
+			server.registerTool(
+				name,
+				{
+					title,
+					description: `${description}（此部署未启用）`,
+					inputSchema: z.object({}),
+					annotations: { readOnlyHint: true, openWorldHint: false },
+				},
+				async () => errorResult(disabled),
+			);
+		}
+		return;
+	}
+
 	const fileId = z
 		.string()
 		.regex(TRANSFER_ID_PATTERN)

@@ -1,7 +1,7 @@
 name: Release
 
 # 推送 v* 标签时把 CLI 发布到 npm，并创建 GitHub Release。
-# 带“-”的版本（例如 v0.2.0-rc.1）发布到 npm 的 next 标签并标为预发布，用户安装和 pi-bridge update 只会拿到正式版。
+# 带“-”的版本（例如 v0.2.0-rc.1）发布到 npm 的 next 标签并标为预发布，用户安装和 web-mcp-link update 只会拿到正式版。
 # 发布到 npm 使用受信发布（OIDC），需要在 npm 包设置里把本仓库的 release.yml 设为受信发布者，不需要令牌。
 on:
   push:
@@ -44,4 +44,4 @@ jobs:
           FLAGS=""
           case "$VERSION" in *-*) FLAGS="--prerelease" ;; esac
           gh release create "$GITHUB_REF_NAME" \
-            --title "pi-bridge $VERSION" --generate-notes $FLAGS
+            --title "web-mcp-link $VERSION" --generate-notes $FLAGS

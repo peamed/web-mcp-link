@@ -360,7 +360,7 @@ export class UserHub extends DurableObject<Env> {
 				error: device
 					? `找不到连接器可访问的电脑「${device}」。可访问的电脑：${devices.map((d) => d.name).join("、")}`
 					: online.length === 0
-						? "没有在线的设备。请在电脑上运行 pi-bridge start"
+						? "没有在线的设备。请在电脑上运行 web-mcp-link start"
 						: `有多台设备在线，请用 device 参数指定：${names}`,
 			};
 		}
@@ -521,7 +521,7 @@ export class UserHub extends DurableObject<Env> {
 		if (result.ok && result.result === undefined) {
 			return {
 				ok: false,
-				error: "这台电脑未返回操作结果。请运行 pi-bridge update 后重试。",
+				error: "这台电脑未返回操作结果。请运行 web-mcp-link update 后重试。",
 			};
 		}
 		return result;

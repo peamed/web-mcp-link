@@ -146,7 +146,7 @@ async function deleteUser(env: Env, id: string): Promise<Response> {
 		await registry.finishDeleteUser(id);
 		return Response.json({});
 	} catch {
-		console.error("pi-bridge 无法完成用户删除", id);
+		console.error("web-mcp-link 无法完成用户删除", id);
 		return jsonError("用户删除未完成，请重新尝试", 503);
 	}
 }

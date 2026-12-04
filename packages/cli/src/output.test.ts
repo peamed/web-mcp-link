@@ -6,7 +6,10 @@ import { test } from "node:test";
 import { clip, incompleteTail, readLog } from "./output.ts";
 
 function logFile(content: string | Buffer): string {
-	const path = join(mkdtempSync(join(tmpdir(), "pi-bridge-test-")), "job.log");
+	const path = join(
+		mkdtempSync(join(tmpdir(), "web-mcp-link-test-")),
+		"job.log",
+	);
 	writeFileSync(path, content);
 	return path;
 }

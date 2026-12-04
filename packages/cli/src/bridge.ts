@@ -38,6 +38,7 @@ import {
 	runPiDelegation,
 	saveDelegationSelection,
 } from "./pi-delegation.ts";
+import { checkCommand, loadPolicy } from "./policy.ts";
 
 /** 会话空闲这么久且没有运行中的任务时释放。 */
 const SESSION_IDLE_MS = 30 * 60_000;
@@ -319,7 +320,7 @@ export class Bridge {
 		params: Ops["delegate"]["params"],
 	): Promise<JobResult> {
 		if (this.shuttingDown) {
-			throw new Error("pi-bridge 正在退出，请重启后再委派任务。");
+			throw new Error("web-mcp-link 正在退出，请重启后再委派任务。");
 		}
 		const session = this.session(params.sessionId);
 		const history = delegationHistory(
@@ -450,6 +451,13 @@ export class Bridge {
 		const session = this.session(sessionId);
 		const runner = session.pi.extensionRunner;
 		const input = { command };
+
+		// 内置命令策略：在 Pi 扩展钩子之前拦截，避免默认裸奔。
+		const policyDecision = checkCommand(loadPolicy(), command);
+		if (policyDecision.action === "deny") {
+			throw new Error(`命令被安全策略拒绝：${policyDecision.reason}`);
+		}
+
 		const decision = runner.hasHandlers("tool_call")
 			? await runner.emitToolCall({
 					type: "tool_call",

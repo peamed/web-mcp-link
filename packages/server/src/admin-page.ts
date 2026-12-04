@@ -12,7 +12,7 @@ export function adminPage(emailAvailable: boolean): string {
 <html lang="zh-CN">
 <head>
 ${PAGE_HEAD}
-<title>pi-bridge 管理</title>
+<title>web-mcp-link 管理</title>
 <style>
 	#users { transition: opacity .15s ease; }
 	#users.loading { opacity: .55; pointer-events: none; }

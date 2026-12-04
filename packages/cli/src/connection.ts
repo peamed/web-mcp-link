@@ -71,7 +71,7 @@ export function connect(
 			clearInterval(heartbeat);
 			if (code === CLOSE_REPLACED) {
 				log(
-					"这台电脑已在其他地方连接（例如另一个 pi-bridge 进程），当前进程退出",
+					"这台电脑已在其他地方连接（例如另一个 web-mcp-link 进程），当前进程退出",
 				);
 				stop();
 			} else if (code === CLOSE_REVOKED) {
@@ -80,7 +80,7 @@ export function connect(
 			} else if (code === CLOSE_INCOMPATIBLE) {
 				log(
 					Number(reason) > PROTOCOL_VERSION
-						? "pi-bridge 版本过旧，无法连接服务。运行 pi-bridge update 更新"
+						? "web-mcp-link 版本过旧，无法连接服务。运行 web-mcp-link update 更新"
 						: "服务端版本过旧，无法连接。请联系管理员更新服务端",
 				);
 				stop();

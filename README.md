@@ -1,82 +1,88 @@
-# pi-bridge
+# web-mcp-link
 
-<img src="https://raw.githubusercontent.com/cr-zhichen/pi-bridge/main/assets/hero.png" alt="pi-bridge：让网页版 AI 直接操作你的电脑">
+web-mcp-link 让 Claude、ChatGPT 和 Gemini 网页版直接操作你的电脑：运行命令、读写文件，调用 [Pi](https://pi.dev) 已安装的 Skills、扩展和 MCP 服务器，还可以把任务委派给本机模型，或通过临时链接传输文件。
 
-pi-bridge 让 Claude、ChatGPT 和 Gemini 网页版直接操作你的电脑：运行命令、读写文件，调用 [Pi](https://pi.dev) 已安装的 Skills、扩展和 MCP 服务器，还可以把任务委派给本机模型，或通过临时链接传输文件。
-
-它由两部分组成：部署在 Cloudflare Workers 上的服务端，提供网页版接入用的 MCP 地址；运行在电脑上的 `pi-bridge` 命令行，负责连接服务端并在本机执行。一个服务端可以供多人使用，每人可以连接多台电脑。使用分三步：部署服务端 → 连接电脑 → 在网页版 AI 中添加连接器。如果管理员已经为你创建好账号，可以直接从[电脑连接](#电脑连接)开始。
+它由两部分组成：部署在 Cloudflare Workers 上的服务端，提供网页版接入用的 MCP 地址；运行在电脑上的 `web-mcp-link` 命令行，负责连接服务端并在本机执行。一个服务端可以供多人使用，每人可以连接多台电脑。使用分三步：部署服务端 → 连接电脑 → 在网页版 AI 中添加连接器。如果管理员已经为你创建好账号，可以直接从[电脑连接](#电脑连接)开始。
 
 ## 服务端部署
 
-需要一个 Cloudflare 账号并在控制台先启用 R2，免费套餐即可（邮件功能除外）。推荐使用「Fork 后部署」，方便后续升级；只想快速体验可以使用「一键部署」。
+需要重新部署时，纯 CLI 即可（无需打开 Cloudflare 后台）：
 
-### Fork 后部署
+```bash
+./scripts/setup.sh                 # 首次：装依赖、生成默认策略
+cd packages/server
+./node_modules/.bin/wrangler login --device   # 一次登录（支持无浏览器环境）
+cd ../..
+./scripts/deploy.sh --nor2         # 部署（免费套餐 + 不启用 R2）
+```
 
-1. [Fork 本仓库](https://github.com/cr-zhichen/pi-bridge/fork)。
-2. 在 Cloudflare 控制台打开 **Workers & Pages → Create → Import a repository**，选择你的 Fork。
-3. 在构建设置中把 **Root directory** 设为 `packages/server`，其余保持默认，部署。
-4. 打开这个 Worker 的 **Settings → Variables and Secrets**，按下方[配置项](#配置项)添加 `ADMIN_KEY`（类型选 Secret）。
+三种部署配置：
 
-升级时在 Fork 页面点击 **Sync fork → Update branch**，Cloudflare 会自动重新部署，用户和设备数据都会保留。
+| 配置                  | 参数     | 去掉的绑定                  | 适用                     |
+| --------------------- | -------- | --------------------------- | ------------------------ |
+| `wrangler.jsonc`      | 无       | 无                          | 已开通 Workers Paid + R2 |
+| `wrangler.free.jsonc` | `--free` | `send_email`                | 免费套餐，有 R2          |
+| `wrangler.nor2.jsonc` | `--nor2` | `send_email` + `r2_buckets` | 免费且无信用卡           |
 
-### 一键部署
+自定义域名不写入仓库：在本地 `.deploy.env` 里设置 `CUSTOM_DOMAIN`（见 `.deploy.env.example`），
+部署脚本会以 `--domain` 传入并自动签发证书。
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cr-zhichen/pi-bridge/tree/main/packages/server)
-
-按页面提示连接 GitHub 并填写 `ADMIN_KEY`，Cloudflare 会在你的 GitHub 账号下创建一个独立仓库并完成部署。这个仓库不会随上游更新，需要长期使用时建议改用 Fork 后部署。
+部署前可用 `./scripts/preflight.sh` 只读盘点账户现有资源，避免与已有 Worker / KV 冲突。
 
 ### 配置项
 
-在 Worker 的 **Settings → Variables and Secrets** 中设置。
+Worker 的环境变量在 `Settings → Variables and Secrets` 设置，或用 `wrangler secret put`：
 
-| 配置项               | 作用                                               | 默认值       |
-| -------------------- | -------------------------------------------------- | ------------ |
-| `ADMIN_KEY`          | 登录管理页 `/admin` 的密钥，请设置足够长的随机字符 | 无，必须设置 |
-| `EMAIL_FROM`         | 发件地址，留空时关闭邮件功能，需要 Workers Paid    | 空           |
-| `ALLOW_REGISTRATION` | 设为 `true` 开放自助注册                           | `false`      |
+| 配置项               | 作用                                       | 默认值       |
+| -------------------- | ------------------------------------------ | ------------ |
+| `ADMIN_KEY`          | 登录 `/admin` 的密钥，务必用足够长的随机串 | 无，必须设置 |
+| `ALLOW_REGISTRATION` | 设为 `true` 开放自助注册（需要邮件）       | `false`      |
+
+### 功能限制（--nor2 部署）
+
+当前实例未绑定 R2，因此**临时文件传输**不可用：
+
+| 功能                                                  | 状态                        |
+| ----------------------------------------------------- | --------------------------- |
+| 读写文件、grep、find、edit、write                     | ✅                          |
+| 执行命令 `run`（受命令策略约束）                      | ✅                          |
+| 读取图片（`read` 支持图片）                           | ✅                          |
+| Skills、AGENTS.md、Pi 委派                            | ✅                          |
+| OAuth、多设备、会话管理                               | ✅                          |
+| `create_upload` / `get_download_link` / `expire_file` | ❌ 返回提示，不影响其他功能 |
+
+需要传文件时，可让 `run` 把文件复制到本机其他可访问目录，或改为开通 R2 后重新部署。
 
 ### 用户管理
 
-在浏览器打开 `https://<服务地址>/admin`（`<服务地址>` 为 Worker 的访问地址，例如 `*.workers.dev` 或自定义域名），用 `ADMIN_KEY` 登录，填写用户名创建用户。创建后页面会显示登录地址、用户名和初始密码，只显示一次，请转交给对方。
-
-用户登录并修改初始密码后，在账号页自行添加电脑、连接网页版 AI。管理员看不到用户的密钥。
-
-暂停某个用户的使用可点「禁用」，之后可以重新启用。「删除」无法恢复，用户的设备连接、授权和临时文件链接都会失效。
+打开 `https://<你的域名或 workers.dev 地址>/admin`，用 `ADMIN_KEY` 登录，填写用户名创建用户。
+创建后页面显示初始密码，只显示一次。
 
 ### 自助注册（可选）
 
-发送邮件需要 Workers Paid 套餐。
-
-1. 在 Cloudflare 启用 [Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) 并验证发信域名。
-2. 设置 `EMAIL_FROM` 为该域名下的发件地址，再把 `ALLOW_REGISTRATION` 设为 `true`。
-
-之后登录页会出现「注册账号」，使用者验证邮箱后即可登录。只设置 `EMAIL_FROM` 时不开放注册，但已有用户可以绑定邮箱、用邮箱登录和找回密码。
-
-### 临时文件清理（可选）
-
-对话中生成的临时下载链接 24 小时后失效，但文件仍留在 R2 中。在 Worker 的 **Bindings** 找到存储桶 `TRANSFER_FILES`，[添加生命周期规则](https://developers.cloudflare.com/r2/buckets/object-lifecycles/#dashboard)，把前缀 `transfers/` 下的对象设为 1 天后删除。存储桶请保持私有。
+需要 Workers Paid（邮件发送）。免费套餐请由管理员在 `/admin` 建账号。
 
 ## 电脑连接
 
-支持 macOS、Windows 和 Linux。电脑需要先安装 [Pi](https://pi.dev) 0.99 或更高版本，以及 [Node.js](https://nodejs.org) 22.19 或更高版本。pi-bridge 使用电脑上安装的 Pi，网页版能用的扩展、Skills 和 MCP 与终端里的 `pi` 相同。
+支持 macOS、Windows 和 Linux。电脑需要先安装 [Pi](https://pi.dev) 0.99 或更高版本，以及 [Node.js](https://nodejs.org) 22.19 或更高版本。web-mcp-link 使用电脑上安装的 Pi，网页版能用的扩展、Skills 和 MCP 与终端里的 `pi` 相同。
 
 登录账号页 `https://<服务地址>`，在「我的电脑」点「添加电脑」（电脑名称可留空），按页面生成的命令依次安装、登录并启动：
 
 ```bash
-npm install -g @zgccrui/pi-bridge
-pi-bridge login https://<服务地址> <密钥>
-pi-bridge start
+npm install -g web-mcp-link
+web-mcp-link login https://<服务地址> <密钥>
+web-mcp-link start
 ```
 
-`pi-bridge start` 在终端前台运行，关闭终端即断开。需要开机后自动在后台运行时，改用 `pi-bridge service install`（设置后会立即启动），取消用 `pi-bridge service uninstall`。
+`web-mcp-link start` 在终端前台运行，关闭终端即断开。需要开机后自动在后台运行时，改用 `web-mcp-link service install`（设置后会立即启动），取消用 `web-mcp-link service uninstall`。
 
 连接成功后，账号页会显示这台电脑在线。每台电脑使用独立密钥，电脑丢失或不再使用时，在账号页移除那一台即可。
 
-| 命令                          | 作用                                     |
-| ----------------------------- | ---------------------------------------- |
-| `pi-bridge status`            | 查看连接状态和版本，有新版本时会提示     |
-| `pi-bridge update`            | 更新到最新版本，已启用的后台服务自动重启 |
-| `pi-bridge rename <电脑名称>` | 修改电脑名称                             |
+| 命令                             | 作用                                     |
+| -------------------------------- | ---------------------------------------- |
+| `web-mcp-link status`            | 查看连接状态和版本，有新版本时会提示     |
+| `web-mcp-link update`            | 更新到最新版本，已启用的后台服务自动重启 |
+| `web-mcp-link rename <电脑名称>` | 修改电脑名称                             |
 
 ## 网页版 AI 接入
 
@@ -97,10 +103,14 @@ pi-bridge start
 
 换到新对话后，可以请 AI 在原电脑的原目录查找最近的 Pi 委派，再选一条继续。
 
+## 出处与致谢
+
+本项目派生自 **cr-zhichen/pi-bridge**（MIT，派生起点 commit `c0f0ba2` / v0.12.1）。
+架构、协议与 OAuth 流程均来自上游，本仓库只做了命名统一、命令安全策略、部署简化和无 R2 降级。
+
+上游仅作对照学习，本仓库不跟踪上游改动。完整说明与许可证义务见 [NOTICE.md](NOTICE.md)，
+改动清单见 [CHANGES.md](CHANGES.md)。
+
 ## 许可证
 
-[MIT](LICENSE)
-
-## 社区
-
-欢迎到 [LINUX DO](https://linux.do) 社区交流和反馈。
+[MIT](LICENSE) — 原始版权声明 `Copyright (c) 2026 cr-zhichen` 依许可证要求保留。

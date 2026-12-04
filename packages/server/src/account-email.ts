@@ -188,7 +188,7 @@ async function respondWithFlow(
 			.then(
 				() => true,
 				() => {
-					console.error("pi-bridge 无法发送邮件验证码", purpose);
+					console.error("web-mcp-link 无法发送邮件验证码", purpose);
 					return false;
 				},
 			);

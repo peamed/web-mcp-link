@@ -10,17 +10,17 @@ type EmailCopy = {
 const COPY: Record<EmailPurpose, EmailCopy> = {
 	register: {
 		action: "完成注册",
-		intro: "在页面输入以下验证码以完成 pi-bridge 账号注册。",
+		intro: "在页面输入以下验证码以完成 web-mcp-link 账号注册。",
 		ignoreNote: "如非本人操作，请忽略此邮件，请勿将验证码告知他人。",
 	},
 	bind: {
 		action: "绑定邮箱",
-		intro: "在页面输入以下验证码以将此邮箱绑定到你的 pi-bridge 账号。",
+		intro: "在页面输入以下验证码以将此邮箱绑定到你的 web-mcp-link 账号。",
 		ignoreNote: "如非本人操作，请忽略此邮件，请勿将验证码告知他人。",
 	},
 	reset: {
 		action: "重置密码",
-		intro: "在页面输入以下验证码以重置你的 pi-bridge 登录密码。",
+		intro: "在页面输入以下验证码以重置你的 web-mcp-link 登录密码。",
 		ignoreNote: "如非本人操作，请忽略此邮件，你的账号密码不会发生变更。",
 	},
 };
@@ -31,16 +31,16 @@ export function verificationEmail(
 	code: string,
 ): { subject: string; html: string; text: string } {
 	const { action, intro, ignoreNote } = COPY[purpose];
-	const subject = `pi-bridge · ${action}`;
+	const subject = `web-mcp-link · ${action}`;
 	const rawCode = `${code.slice(0, 4)}-${code.slice(4)}`;
 	const site = escapeHtml(origin);
 	const formattedCode = escapeHtml(rawCode);
 	const preheader = escapeHtml(
-		`你的 pi-bridge ${action}验证码是 ${rawCode}，15 分钟内有效。`,
+		`你的 web-mcp-link ${action}验证码是 ${rawCode}，15 分钟内有效。`,
 	);
 
 	const text = [
-		`pi-bridge · ${action}`,
+		`web-mcp-link · ${action}`,
 		"",
 		intro,
 		"",
@@ -86,7 +86,7 @@ export function verificationEmail(
 							<table role="presentation" cellspacing="0" cellpadding="0" style="margin-bottom:36px;">
 								<tr>
 									<td class="mail-logo" align="center" valign="middle" width="28" height="28" style="width:28px;height:28px;border-radius:7px;background-color:#18181b;color:#ffffff;font-size:15px;font-weight:700;line-height:28px;text-align:center;">&pi;</td>
-									<td class="mail-text" valign="middle" style="padding-left:10px;font-size:16px;font-weight:600;line-height:24px;letter-spacing:-0.01em;color:#18181b;">pi-bridge</td>
+									<td class="mail-text" valign="middle" style="padding-left:10px;font-size:16px;font-weight:600;line-height:24px;letter-spacing:-0.01em;color:#18181b;">web-mcp-link</td>
 								</tr>
 							</table>
 							<h1 class="mail-text" style="margin:0;font-size:26px;font-weight:600;line-height:34px;letter-spacing:-0.02em;color:#18181b;">${action}</h1>
@@ -96,7 +96,7 @@ export function verificationEmail(
 							<p class="mail-muted" style="margin:12px 0 0;font-size:13px;line-height:21px;color:#71717a;">验证码 15 分钟内有效。${ignoreNote}</p>
 							<div class="mail-divider" style="margin-top:32px;padding-top:16px;border-top:1px solid #e4e4e7;">
 								<p class="mail-muted" style="margin:0 0 6px;font-size:12px;line-height:18px;color:#71717a;">来源站点：<a class="mail-link" href="${site}" style="color:#71717a;text-decoration:underline;text-underline-offset:2px;word-break:break-all;overflow-wrap:anywhere;">${site}</a></p>
-								<p class="mail-muted" style="margin:0;font-size:12px;line-height:18px;color:#71717a;">此邮件由 pi-bridge 自动发送，请勿直接回复。</p>
+								<p class="mail-muted" style="margin:0;font-size:12px;line-height:18px;color:#71717a;">此邮件由 web-mcp-link 自动发送，请勿直接回复。</p>
 							</div>
 						</td>
 					</tr>

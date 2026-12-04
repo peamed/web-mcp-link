@@ -1,9 +1,9 @@
 {
-	"name": "pi-bridge-server",
+	"name": "web-mcp-link-server",
 	"version": "0.12.1",
 	"private": true,
 	"type": "module",
-	"description": "pi-bridge 服务端：Cloudflare Workers + Durable Objects",
+	"description": "web-mcp-link 服务端：Cloudflare Workers + Durable Objects",
 	"license": "MIT",
 	"packageManager": "pnpm@10.17.0",
 	"scripts": {

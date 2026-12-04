@@ -21,7 +21,7 @@ export const ACCOUNT_PAGE = `<!doctype html>
 <html lang="zh-CN">
 <head>
 ${PAGE_HEAD}
-<title>pi-bridge</title>
+<title>web-mcp-link</title>
 <style>
 	#devices { overflow: visible; }
 	#devices .status-on { color: var(--ok); font-weight: 500; }
@@ -120,7 +120,7 @@ ${PAGE_HEAD}
 		<form id="login-form">
 			${BRAND}
 			<h1>登录</h1>
-			<p class="lead">登录你的 pi-bridge 账号</p>
+			<p class="lead">登录你的 web-mcp-link 账号</p>
 			<div id="login-context" class="context" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>登录后继续授权应用</span></div>
 			<div class="field"><label class="label" for="identifier">用户名或邮箱</label><input class="input" id="identifier" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
 			<div class="field"><label class="label" for="password">密码</label><input class="input" id="password" type="password" autocomplete="current-password" required></div>
@@ -199,13 +199,13 @@ ${EMAIL_AUTH_VIEWS}
 				</ol>
 				<ol class="steps" data-panel="chatgpt" hidden>
 					<li><div>在侧边栏打开 <span class="ui">插件</span>，点击 <span class="ui">添加自定义 MCP 服务器</span></div></li>
-					<li><div>名称填 pi-bridge，连接选 <span class="ui">服务器 URL</span> 并粘贴上方地址，身份验证选 <span class="ui">OAuth</span></div></li>
+					<li><div>名称填 web-mcp-link，连接选 <span class="ui">服务器 URL</span> 并粘贴上方地址，身份验证选 <span class="ui">OAuth</span></div></li>
 					<li><div>勾选确认提示并点击 <span class="ui">创建为插件</span>，登录后选择允许访问的电脑</div></li>
 				</ol>
 				<ol class="steps" data-panel="gemini" hidden>
 					<li><div>在侧边栏打开 <span class="ui">自定义 → 关联应用</span>，点击 <span class="ui">+ 自定义</span></div></li>
 					<li><div>将上方地址粘贴到 <span class="ui">MCP 服务器网址</span>，点击 <span class="ui">下一步</span></div></li>
-					<li><div>登录 pi-bridge，选择允许访问的电脑并授权</div></li>
+					<li><div>登录 web-mcp-link，选择允许访问的电脑并授权</div></li>
 				</ol>
 				<div data-panel="assistant" hidden>
 					<div class="connector-prompt-head">
@@ -217,8 +217,8 @@ ${EMAIL_AUTH_VIEWS}
 						</button>
 					</div>
 					<div class="connector-prompt">
-						<p>请在当前使用的 AI 客户端中添加并连接名为 pi-bridge 的远程 MCP 服务器：<br>服务器地址：<span class="prompt-url" id="connector-prompt-url"></span><br>身份验证：OAuth</p>
-						<p>需要登录或授权时，请让我在授权页面操作并选择允许访问的电脑。连接后，请确认能否列出 pi-bridge 的工具；如果你无法直接配置，请说明如何在当前客户端手动添加。</p>
+						<p>请在当前使用的 AI 客户端中添加并连接名为 web-mcp-link 的远程 MCP 服务器：<br>服务器地址：<span class="prompt-url" id="connector-prompt-url"></span><br>身份验证：OAuth</p>
+						<p>需要登录或授权时，请让我在授权页面操作并选择允许访问的电脑。连接后，请确认能否列出 web-mcp-link 的工具；如果你无法直接配置，请说明如何在当前客户端手动添加。</p>
 					</div>
 				</div>
 			</div>
@@ -577,7 +577,7 @@ function renderDevices() {
 		});
 		const delegationLabel = el("label", { className: "switch" }, el("span", { textContent: "Pi 委派" }), delegation);
 		delegationLabel.dataset.tip = "允许将任务委派给本机 Pi 模型执行";
-		const details = [platformName(device.platform), device.version && "pi-bridge " + device.version,
+		const details = [platformName(device.platform), device.version && "web-mcp-link " + device.version,
 			key && (key.hint ? "密钥 …" + key.hint : key.name)].filter(Boolean).join(" · ");
 		return row({
 			lead: el("span", { className: "dot" + (device.online ? " on" : "") }),
@@ -660,11 +660,11 @@ const connectorUrl = location.origin + "/mcp";
 $("connector-url").replaceChildren(el("code", { textContent: connectorUrl }), copyButton(connectorUrl, "btn primary"));
 
 const connectorPrompt = [
-	"请在当前使用的 AI 客户端中添加并连接名为 pi-bridge 的远程 MCP 服务器：",
+	"请在当前使用的 AI 客户端中添加并连接名为 web-mcp-link 的远程 MCP 服务器：",
 	"服务器地址：" + connectorUrl,
 	"身份验证：OAuth",
 	"",
-	"需要登录或授权时，请让我在授权页面操作并选择允许访问的电脑。连接后，请确认能否列出 pi-bridge 的工具；如果你无法直接配置，请说明如何在当前客户端手动添加。",
+	"需要登录或授权时，请让我在授权页面操作并选择允许访问的电脑。连接后，请确认能否列出 web-mcp-link 的工具；如果你无法直接配置，请说明如何在当前客户端手动添加。",
 ].join("\\n");
 $("connector-prompt-url").textContent = connectorUrl;
 let promptCopyTimer = null;
@@ -820,10 +820,10 @@ $("add-form").onsubmit = async (event) => {
 		const name = $("add-name").value.trim();
 		const { key, token } = await api("me/keys", { name, type: "device" });
 		const commands = [
-			["安装（已安装可跳过）", "npm install -g @zgccrui/pi-bridge"],
-			["登录", "pi-bridge login " + location.origin + " " + token + (name ? " --name " + shellQuote(name) : "")],
-			["启动", "pi-bridge start",
-				el("p", { className: "note" }, "如需开机自启，改用 ", el("code", { textContent: "pi-bridge service install" }))],
+			["安装（已安装可跳过）", "npm install -g web-mcp-link"],
+			["登录", "web-mcp-link login " + location.origin + " " + token + (name ? " --name " + shellQuote(name) : "")],
+			["启动", "web-mcp-link start",
+				el("p", { className: "note" }, "如需开机自启，改用 ", el("code", { textContent: "web-mcp-link service install" }))],
 		];
 		$("add-steps").replaceChildren(...commands.map(([label, command, note]) =>
 			el("li", {}, el("div", {}, el("span", { className: "label", textContent: label }), copyRow(command, true), note))));

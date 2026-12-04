@@ -143,7 +143,7 @@ function consentPage(
 <html lang="zh-CN">
 <head>
 ${PAGE_HEAD}
-<title>授权 ${name} · pi-bridge</title>
+<title>授权 ${name} · web-mcp-link</title>
 </head>
 <body>
 <div class="auth-page">
@@ -237,7 +237,7 @@ export function errorPage(message: string, status = 400): Response {
 <html lang="zh-CN">
 <head>
 ${PAGE_HEAD}
-<title>无法完成授权 · pi-bridge</title>
+<title>无法完成授权 · web-mcp-link</title>
 </head>
 <body>
 <div class="auth-page">

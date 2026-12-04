@@ -61,7 +61,7 @@ export function piProblem(pi: LocalPi | undefined): string | undefined {
 		return "这台电脑上没有找到 Pi。请先安装 Pi：https://pi.dev";
 	}
 	if (isNewer(MIN_PI_VERSION, pi.version)) {
-		return `这台电脑上的 Pi 版本是 ${pi.version}，pi-bridge 需要 ${MIN_PI_VERSION} 或更高版本。运行 pi update 升级 Pi`;
+		return `这台电脑上的 Pi 版本是 ${pi.version}，web-mcp-link 需要 ${MIN_PI_VERSION} 或更高版本。运行 pi update 升级 Pi`;
 	}
 	return undefined;
 }

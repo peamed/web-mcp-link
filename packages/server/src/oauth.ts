@@ -185,7 +185,7 @@ export function providerFor(
 			resourceMetadata: {
 				resource: `${origin}/mcp`,
 				authorization_servers: [origin],
-				resource_name: "pi-bridge",
+				resource_name: "web-mcp-link",
 			},
 			// 连接器持续使用就一直有效，连续 30 天没用才需要重新授权
 			refreshTokenTTL: 30 * 24 * 60 * 60,

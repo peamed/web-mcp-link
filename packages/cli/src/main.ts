@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { existsSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import pkg from "../package.json" with { type: "json" };
@@ -15,6 +16,7 @@ import {
 } from "./config.ts";
 import { connect, fetchDevices } from "./connection.ts";
 import { findPi, loadPi, piProblem } from "./pi.ts";
+import { initPolicy, loadPolicy, policyPath } from "./policy.ts";
 import {
 	installService,
 	serviceInstalled,
@@ -25,17 +27,18 @@ import { installVersion, isNewer, latestVersion } from "./update.ts";
 
 const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
-const HELP = `pi-bridge ${pkg.version}
+const HELP = `web-mcp-link ${pkg.version}
 让网页版 AI 调用这台电脑上的 Pi。
 
 用法：
-  pi-bridge login <服务地址> <密钥>   登录 pi-bridge 服务
-  pi-bridge start                     在前台运行
-  pi-bridge service install           开机后自动在后台运行
-  pi-bridge service uninstall         取消开机自动运行
-  pi-bridge status                    查看连接状态
-  pi-bridge rename <电脑名称>         修改电脑名称
-  pi-bridge update                    更新到最新版本
+  web-mcp-link login <服务地址> <密钥>   登录 web-mcp-link 服务
+  web-mcp-link start                     在前台运行
+  web-mcp-link service install           开机后自动在后台运行
+  web-mcp-link service uninstall         取消开机自动运行
+  web-mcp-link status                    查看连接状态
+  web-mcp-link policy [init]             查看/生成命令安全策略配置
+  web-mcp-link rename <电脑名称>         修改电脑名称
+  web-mcp-link update                    更新到最新版本
 
 选项：
   --name <电脑名称>   登录时指定电脑名称，不指定时第一次登录会询问
@@ -77,20 +80,22 @@ async function main([command, ...args]: string[]): Promise<void> {
 			return service(args[0]);
 		case "status":
 			return status();
+		case "policy":
+			return policyCommand(args[0]);
 		case "rename":
 			return rename(args);
 		case "update":
 			return update();
 		default:
 			throw new Error(
-				`未知命令：${command}。运行 pi-bridge --help 查看可用命令`,
+				`未知命令：${command}。运行 web-mcp-link --help 查看可用命令`,
 			);
 	}
 }
 
 async function login([server, token]: string[]): Promise<void> {
 	if (!server || !token) {
-		throw new Error("用法：pi-bridge login <服务地址> <密钥>");
+		throw new Error("用法：web-mcp-link login <服务地址> <密钥>");
 	}
 	let url: URL;
 	try {
@@ -134,7 +139,7 @@ async function login([server, token]: string[]): Promise<void> {
 		console.log("后台服务已按新设置重启");
 	} else {
 		console.log(
-			"运行 pi-bridge start 开始使用，或运行 pi-bridge service install 开机后自动在后台运行",
+			"运行 web-mcp-link start 开始使用，或运行 web-mcp-link service install 开机后自动在后台运行",
 		);
 	}
 	console.log(`\n${connectorHint(config)}`);
@@ -153,7 +158,7 @@ async function askDeviceName(fallback: string): Promise<string> {
 
 async function rename([name]: string[]): Promise<void> {
 	if (!name) {
-		throw new Error("用法：pi-bridge rename <电脑名称>");
+		throw new Error("用法：web-mcp-link rename <电脑名称>");
 	}
 	const config = requireConfig();
 	const devices = await fetchDevices(config);
@@ -171,7 +176,7 @@ async function rename([name]: string[]): Promise<void> {
 		installService();
 		console.log("后台服务已重启，新名称已生效");
 	} else if (devices.find((d) => d.id === config.deviceId)?.online) {
-		console.log("重新运行 pi-bridge start 后生效");
+		console.log("重新运行 web-mcp-link start 后生效");
 	}
 }
 
@@ -209,7 +214,7 @@ async function start(): Promise<void> {
 async function notifyUpdate(): Promise<void> {
 	const latest = await latestVersion();
 	if (latest && isNewer(latest, pkg.version)) {
-		log(`发现新版本 ${latest}，运行 pi-bridge update 更新`);
+		log(`发现新版本 ${latest}，运行 web-mcp-link update 更新`);
 	}
 }
 
@@ -248,8 +253,34 @@ function service(action: string | undefined): void {
 		uninstallService();
 		console.log("已取消开机自动运行，后台进程已停止");
 	} else {
-		throw new Error("用法：pi-bridge service install | uninstall");
+		throw new Error("用法：web-mcp-link service install | uninstall");
 	}
+}
+
+async function policyCommand(action?: string): Promise<void> {
+	if (action === "init") {
+		if (initPolicy()) {
+			console.log(`已生成默认策略配置：${policyPath()}`);
+		} else {
+			console.log(`策略配置已存在：${policyPath()}`);
+		}
+		return;
+	}
+	if (action && action !== "show") {
+		throw new Error(`未知操作：${action}。用法：web-mcp-link policy [init]`);
+	}
+	const policy = loadPolicy();
+	console.log(`策略文件：${policyPath()}${existsSync(policyPath()) ? "" : "（尚未创建，使用内置默认策略）"}
+命令执行：${policy.enabled ? "启用" : "禁用"}
+模式：${policy.allowlistMode ? `白名单（${policy.allow.length} 条）` : `黑名单（${policy.deny.length} 条）`}
+
+白名单规则：
+${policy.allow.length ? policy.allow.map((p) => `  - ${p}`).join("\n") : "  （无）"}
+黑名单规则：
+${policy.deny.length ? policy.deny.map((p) => `  - ${p}`).join("\n") : "  （无）"}
+
+修改配置后无需重启，下一次 run 调用即生效。
+生成默认配置文件：web-mcp-link policy init`);
 }
 
 async function status(): Promise<void> {
@@ -260,9 +291,10 @@ async function status(): Promise<void> {
 	]);
 	const connection = connectionText(devices, config.deviceId);
 	const pi = findPi();
+	const policy = loadPolicy();
 	const version =
 		latest && isNewer(latest, pkg.version)
-			? `${pkg.version}（可更新到 ${latest}，运行 pi-bridge update）`
+			? `${pkg.version}（可更新到 ${latest}，运行 web-mcp-link update）`
 			: pkg.version;
 	console.log(`版本：${version}
 Pi：${piProblem(pi) ?? pi?.version}
@@ -270,6 +302,7 @@ Pi：${piProblem(pi) ?? pi?.version}
 电脑名称：${config.deviceName}
 连接状态：${connection}
 开机自动运行：${serviceInstalled() ? "已开启" : "未开启"}
+命令策略：${policy.enabled ? (policy.allowlistMode ? `白名单（${policy.allow.length} 条）` : `黑名单（${policy.deny.length} 条）`) : "已禁用所有命令"}（${policyPath()}）
 
 ${connectorHint(config)}`);
 }
@@ -277,7 +310,7 @@ ${connectorHint(config)}`);
 function requireConfig(): Config {
 	const config = loadConfig();
 	if (!config) {
-		throw new Error("尚未登录。先运行 pi-bridge login <服务地址> <密钥>");
+		throw new Error("尚未登录。先运行 web-mcp-link login <服务地址> <密钥>");
 	}
 	return config;
 }

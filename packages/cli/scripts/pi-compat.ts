@@ -1,5 +1,5 @@
 /**
- * 在指定版本的 Pi 上检查 pi-bridge 能否正常工作：mise run test-pi -- <版本>，不指定时用最新版。
+ * 在指定版本的 Pi 上检查 web-mcp-link 能否正常工作：mise run test-pi -- <版本>，不指定时用最新版。
  *
  * 用 npm 把 Pi 全局安装到临时目录，并以临时目录作为主目录运行，不读写这台电脑上的 Pi 设置。
  * 主目录里放一个扩展：注册工具，检查扩展工具也能调用；注册钩子，检查调用会触发扩展的钩子。
@@ -24,7 +24,7 @@ if (process.argv[2] === "--run") {
 	await check();
 } else {
 	const version = process.argv[2] ?? "latest";
-	const home = mkdtempSync(join(tmpdir(), "pi-bridge-compat-"));
+	const home = mkdtempSync(join(tmpdir(), "web-mcp-link-compat-"));
 	const prefix = join(home, "npm");
 	execFileSync(
 		"npm",
@@ -132,7 +132,7 @@ async function check(): Promise<void> {
 		return response.result as T;
 	};
 
-	writeFileSync("hello.txt", "hello from pi-bridge\n");
+	writeFileSync("hello.txt", "hello from web-mcp-link\n");
 	const opened = await send<Ops["open_session"]["result"]>("open_session", {
 		cwd: process.cwd(),
 	});
@@ -171,7 +171,7 @@ async function check(): Promise<void> {
 			args: { path: "hello.txt" },
 			jobId: "compat.read",
 		}),
-		"hello from pi-bridge",
+		"hello from web-mcp-link",
 	);
 	expect(
 		await send("call", {

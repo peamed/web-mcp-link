@@ -1,10 +1,11 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "pi-bridge",
+	"name": "web-mcp-link",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-11-17",
 	// OAuth 连接器拉取客户端元数据文档（CIMD）时只访问公网地址，防止 SSRF
 	"compatibility_flags": ["global_fetch_strictly_public"],
+	// 自定义域名不写进配置：部署时用 --domain 传入，或放在本地 .deploy.env 的 CUSTOM_DOMAIN
 	"keep_vars": true,
 	"send_email": [{ "name": "EMAIL" }],
 	"observability": {

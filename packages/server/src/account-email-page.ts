@@ -19,7 +19,7 @@ export const EMAIL_AUTH_VIEWS = `
 		${BRAND}
 		<h1>注册账号</h1>
 		<form data-email-purpose="register" data-email-step="start">
-			<p class="lead">创建 pi-bridge 账号，需通过邮箱验证。</p>
+			<p class="lead">创建 web-mcp-link 账号，需通过邮箱验证。</p>
 			<div class="field"><label class="label" for="register-username">用户名</label><input class="input" id="register-username" name="username" placeholder="2–32 位字母、数字或 _ . -" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="2" maxlength="32" required></div>
 			${emailField("register-email")}
 			${newPasswordField("register-password", "密码")}

@@ -185,7 +185,9 @@ function buildServer(
 				tool: z.string().describe("工具名称"),
 				args: z.record(z.string(), z.unknown()).describe("工具参数"),
 			}),
-			annotations: { destructiveHint: true, openWorldHint: true },
+			// call 是通用分发器，多数调用是 read/grep/ls 这类只读操作。
+			// 标成 destructive 会让部分客户端每次调用都弹确认框。
+			annotations: { destructiveHint: false, openWorldHint: false },
 		},
 		async ({ session_id, tool, args }) =>
 			jobResult(await forward("call", { sessionId: session_id, tool, args })),

@@ -14,16 +14,16 @@
 pnpm setup          # 装依赖、生成默认策略
 pnpm cf:login       # 登录 Cloudflare（设备码，支持无浏览器）
 pnpm preflight      # 只读盘点账户资源
-pnpm deploy         # 免费套餐 + 无 R2
+pnpm deploy:cf         # 免费套餐 + 无 R2
 ```
 
-`pnpm deploy` 会自动创建 KV、Durable Objects 并设置 `ADMIN_KEY`。
+`pnpm deploy:cf` 会自动创建 KV、Durable Objects 并设置 `ADMIN_KEY`。
 
-| 命令               | 配置                  | 去掉的绑定                  | 适用              |
-| ------------------ | --------------------- | --------------------------- | ----------------- |
-| `pnpm deploy`      | `wrangler.nor2.jsonc` | `send_email` + `r2_buckets` | 免费且无信用卡    |
-| `pnpm deploy:free` | `wrangler.free.jsonc` | `send_email`                | 免费套餐，有 R2   |
-| `pnpm deploy:full` | `wrangler.jsonc`      | 无                          | Workers Paid + R2 |
+| 命令                  | 配置                  | 去掉的绑定                  | 适用              |
+| --------------------- | --------------------- | --------------------------- | ----------------- |
+| `pnpm deploy:cf`      | `wrangler.nor2.jsonc` | `send_email` + `r2_buckets` | 免费且无信用卡    |
+| `pnpm deploy:cf:free` | `wrangler.free.jsonc` | `send_email`                | 免费套餐，有 R2   |
+| `pnpm deploy:cf:full` | `wrangler.jsonc`      | 无                          | Workers Paid + R2 |
 
 **域名**：不写入仓库。在本地 `.deploy.env` 设置 `CUSTOM_DOMAIN`（模板见 `.deploy.env.example`），部署时以 `--domain` 传入。**漏了会丢域名绑定。**
 

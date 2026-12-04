@@ -24,7 +24,7 @@ echo "[3/3] 环境检查..."
 
 echo
 echo "=== 下一步 ==="
-echo "1. 部署：pnpm cf:login && pnpm preflight && pnpm deploy"
+echo "1. 部署：pnpm cf:login && pnpm preflight && pnpm deploy:cf"
 echo "2. 连接电脑：pnpm cli login <服务地址> <密钥>，然后 pnpm cli start"
 echo "3. 加固命令：pnpm cli policy，编辑 ~/.web-mcp-link/policy.json"
 echo "4. 接入网页 AI：账号页「连接网页版 AI」"

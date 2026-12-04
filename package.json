@@ -8,9 +8,6 @@
 		"setup": "bash scripts/setup.sh",
 		"check-env": "bash scripts/check.sh",
 		"preflight": "bash scripts/preflight.sh",
-		"deploy": "bash scripts/deploy.sh --nor2",
-		"deploy:free": "bash scripts/deploy.sh --free",
-		"deploy:full": "bash scripts/deploy.sh",
 		"dev": "bash scripts/dev.sh",
 		"typecheck": "pnpm --dir packages/cli typecheck && pnpm --dir packages/server typecheck",
 		"test": "node --test packages/cli/src/*.test.ts",
@@ -22,7 +19,10 @@
 		"cf:whoami": "pnpm --dir packages/server exec wrangler whoami",
 		"cf:tail": "pnpm --dir packages/server exec wrangler tail",
 		"cf:list": "pnpm --dir packages/server exec wrangler deployments list --name web-mcp-link",
-		"cf:secret": "pnpm --dir packages/server exec wrangler secret put ADMIN_KEY"
+		"cf:secret": "pnpm --dir packages/server exec wrangler secret put ADMIN_KEY",
+		"deploy:cf": "bash scripts/deploy.sh --nor2",
+		"deploy:cf:free": "bash scripts/deploy.sh --free",
+		"deploy:cf:full": "bash scripts/deploy.sh"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.8",

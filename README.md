@@ -101,22 +101,21 @@ tail -f ~/.web-mcp-link/service.log                             # 本机服务�
 
 ## 账号管理
 
-管理员（`ADMIN_KEY`）通过 API 操作用户：
+用管理脚本（读取本地 `.deploy.env`）：
 
 ```bash
-set -a && . ./.deploy.env && set +a
-
-# 建用户，返回初始密码（只显示一次）
-curl -s -X POST "https://$CUSTOM_DOMAIN/admin/api/users" \
-  -H "Authorization: Bearer $ADMIN_KEY" -H "Content-Type: application/json" \
-  -d '{"username":"newuser"}'
-
-# 重置密码
-curl -s -X POST "https://$CUSTOM_DOMAIN/admin/api/users/<用户ID>/reset-password" \
-  -H "Authorization: Bearer $ADMIN_KEY" -H "Content-Type: application/json" -d '{}'
+pnpm admin list                  # 列出用户
+pnpm admin create <用户名>        # 建用户，输出初始密码
+pnpm admin reset <用户>           # 重置密码
+pnpm admin show <用户>            # 看电脑与授权应用
+pnpm admin disable <用户>         # 禁用（设备立即断开）
+pnpm admin enable <用户>          # 启用
+pnpm admin delete <用户>          # 删除（需输入 yes 确认）
 ```
 
-也可以在浏览器打开 `https://<服务地址>/admin` 操作。
+`<用户>` 可以填用户名或 16 位用户 ID。也可以在浏览器打开 `https://<服务地址>/admin`。
+
+重置密码后，用户下次登录必须先修改密码才能创建设备密钥。
 
 ## 功能限制
 

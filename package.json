@@ -15,7 +15,8 @@
 		"typecheck": "pnpm --dir packages/cli typecheck && pnpm --dir packages/server typecheck",
 		"test": "node --test packages/cli/src/*.test.ts",
 		"lint": "pnpm exec biome check .",
-		"lint:fix": "pnpm exec biome check --write ."
+		"lint:fix": "pnpm exec biome check --write .",
+		"admin": "bash scripts/admin.sh"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.8",

@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
-import { DATA_DIR, SERVICE_LOG } from "./config.ts";
+import { LOG_DIR, SERVICE_LOG } from "./config.ts";
 
 const NAME = "web-mcp-link";
 const LABEL = "dev.web-mcp-link";
@@ -20,7 +20,7 @@ const MAIN = realpathSync(process.argv[1] ?? "");
  * 使用安装时的 Node 路径和 PATH，后台运行的命令能找到和终端里一样的工具。
  */
 export function installService(): void {
-	mkdirSync(DATA_DIR, { recursive: true });
+	mkdirSync(LOG_DIR, { recursive: true });
 	switch (process.platform) {
 		case "darwin": {
 			const plist = launchdPlistPath();

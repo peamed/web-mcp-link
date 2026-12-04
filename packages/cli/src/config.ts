@@ -1,12 +1,40 @@
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { DeviceInfo } from "../../server/src/protocol.ts";
 
+/** 配置与密钥。日志不在这里，见 LOG_DIR。 */
 export const DATA_DIR = join(homedir(), ".web-mcp-link");
-export const JOBS_DIR = join(DATA_DIR, "jobs");
-export const SERVICE_LOG = join(DATA_DIR, "service.log");
+
+/** 从源码运行时日志放在仓库的 .tmp/logs，安装为 npm 包后回落到 DATA_DIR/logs。 */
+function resolveLogDir(): string {
+	try {
+		let dir = dirname(fileURLToPath(import.meta.url));
+		for (let depth = 0; depth < 6; depth++) {
+			const manifest = join(dir, "package.json");
+			if (existsSync(manifest)) {
+				const name = (
+					JSON.parse(readFileSync(manifest, "utf8")) as { name?: string }
+				).name;
+				if (name === "web-mcp-link-workspace") {
+					return join(dir, ".tmp", "logs");
+				}
+			}
+			const parent = dirname(dir);
+			if (parent === dir) break;
+			dir = parent;
+		}
+	} catch {
+		// 读取失败时用全局目录
+	}
+	return join(DATA_DIR, "logs");
+}
+
+export const LOG_DIR = resolveLogDir();
+export const JOBS_DIR = join(LOG_DIR, "jobs");
+export const SERVICE_LOG = join(LOG_DIR, "service.log");
 const CONFIG_PATH = join(DATA_DIR, "config.json");
 
 export interface Config {

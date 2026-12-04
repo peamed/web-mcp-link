@@ -104,7 +104,7 @@ pnpm lint:fix                  # 自动修格式
 ```bash
 pnpm cf:tail                    # 线上日志
 pnpm cf:list                    # 当前部署
-tail -f ~/.web-mcp-link/service.log   # 本机服务日志
+pnpm bg logs                    # 后台进程日志（.tmp/logs/bg.log）
 pnpm wr <任意 wrangler 命令>     # 其他 wrangler 操作
 ```
 
@@ -155,6 +155,7 @@ pnpm admin delete <用户>          # 删除（需输入 yes 确认）
 | --------------------------- | ----------------------------- | ---- |
 | 登录配置                    | `~/.web-mcp-link/config.json` | 否   |
 | 命令策略                    | `~/.web-mcp-link/policy.json` | 否   |
+| 日志与任务输出              | `.tmp/logs/`                  | 否   |
 | 部署凭据（ADMIN_KEY、域名） | `.deploy.env`                 | 否   |
 | 部署凭据模板                | `.deploy.env.example`         | 是   |
 

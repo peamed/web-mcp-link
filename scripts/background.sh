@@ -4,10 +4,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+ROOT="$(pwd)"
 DATA_DIR="${HOME}/.web-mcp-link"
-PID_FILE="$DATA_DIR/bg.pid"
-LOG_FILE="$DATA_DIR/bg.log"
-mkdir -p "$DATA_DIR"
+LOG_DIR="$ROOT/.tmp/logs"
+PID_FILE="$LOG_DIR/bg.pid"
+LOG_FILE="$LOG_DIR/bg.log"
+mkdir -p "$LOG_DIR"
 
 running() {
   [ -f "$PID_FILE" ] || return 1

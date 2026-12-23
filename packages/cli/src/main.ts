@@ -31,6 +31,7 @@ import {
 	serviceLogHint,
 	uninstallService,
 } from "./service.ts";
+import { startUi } from "./ui.ts";
 import { installVersion, isNewer, latestVersion } from "./update.ts";
 
 const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -52,6 +53,7 @@ const HELP = `web-mcp-link ${pkg.version}
   web-mcp-link policy [init]             查看/生成命令安全策略配置
   web-mcp-link rename <电脑名称>         修改电脑名称
   web-mcp-link update                    更新到最新版本
+  web-mcp-link ui [--port 3099] [--open] 打开本机配置界面（浏览器）
 
 选项：
   --name <电脑名称>   登录时指定电脑名称，不指定时第一次登录会询问
@@ -66,6 +68,8 @@ const { values, positionals } = parseArgs({
 		name: { type: "string" },
 		profile: { type: "string" },
 		background: { type: "boolean", short: "d" },
+		port: { type: "string" },
+		open: { type: "boolean" },
 		help: { type: "boolean", short: "h" },
 		version: { type: "boolean", short: "v" },
 	},
@@ -113,11 +117,25 @@ async function main([command, ...args]: string[]): Promise<void> {
 			return rename(args);
 		case "update":
 			return update();
+		case "ui":
+			return ui(args);
 		default:
 			throw new Error(
 				`未知命令：${command}。运行 web-mcp-link --help 查看可用命令`,
 			);
 	}
+}
+
+function ui(args: string[]): void {
+	const portArg = values.port ?? args[0];
+	let port = 3099;
+	if (portArg !== undefined) {
+		port = Number(portArg);
+		if (!Number.isInteger(port) || port < 1 || port > 65535) {
+			throw new Error(`端口无效：${portArg}`);
+		}
+	}
+	startUi({ port, open: values.open === true });
 }
 
 async function login([server, token]: string[]): Promise<void> {

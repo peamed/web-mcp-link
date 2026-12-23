@@ -100,6 +100,8 @@ pnpm cli rename <名称>          # 改电脑名
 pnpm cli login <地址> <密钥>    # 登录 / 换密钥
 pnpm cli policy                # 查看命令策略
 pnpm cli policy init           # 生成策略配置
+pnpm cli ui                    # 本机配置界面（浏览器打开）
+pnpm cli ui --port 3200 --open # 指定端口并自动打开浏览器
 ```
 
 开发：
@@ -117,6 +119,36 @@ pnpm cf:list                    # 当前部署
 pnpm cli logs                   # 后台进程日志（.tmp/logs/bg.log）
 pnpm wr <任意 wrangler 命令>     # 其他 wrangler 操作
 ```
+
+## 本机配置界面
+
+不想敲命令时，用浏览器配置：
+
+```bash
+pnpm cli ui --open
+```
+
+页面里可以：登录（服务地址、设备密钥、电脑名称）、查看连接状态与 Pi、启动/停止后台进程、
+开机自启、编辑命令策略、导出/导入配置文件。只监听 `127.0.0.1`，接口带随机 token，其他网页无法调用。
+
+### 团队分发包（自带 Node）
+
+```bash
+node packages/cli/build.ts --bundle
+```
+
+生成 `packages/cli/dist/windows/` 和 `packages/cli/dist/wsl/`，各含 `node`、`main.js`、
+`启动配置界面.cmd`（WSL 为 `.sh`）。团队用户解压后双击「启动配置界面」即可，**无需安装 Node**。
+分发包里的 Node 默认从 nodejs.org 下载；也可以指定本地运行时：
+
+```bash
+node packages/cli/build.ts --bundle \
+  --node-win "/mnt/d/Program Files/Node/node.exe" \
+  --node-wsl "$(which node)"
+```
+
+配置保存在用户目录 `~/.web-mcp-link/`（Windows：`%USERPROFILE%\.web-mcp-link\`）。
+运行时仍需本机安装 Pi（https://pi.dev）。
 
 ## 多账号（profile）
 
@@ -215,9 +247,7 @@ pnpm admin delete <用户>          # 删除（需输入 yes 确认）
 
 ## 功能限制
 
-当前 `--nor2` 部署未绑定 R2，临时文件传输不可用：
-
-`create_upload`、`get_download_link`、`expire_file` 会返回提示。其余功能（读写文件、`run`、读图、Skills、Pi 委派、OAuth）正常。
+`--nor2` 部署使用 Cloudflare KV（`TRANSFER_KV`）替代 R2 进行临时文件传输，无需绑卡，单文件上限 **25 MB**（R2 部署为 50 MB），文件保留 24 小时自动过期。其余功能（读写文件、`run`、读图、Skills、Pi 委派、OAuth）正常。
 
 ## 配置位置
 

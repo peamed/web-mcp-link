@@ -134,18 +134,30 @@ pnpm cli ui --open
 ### 团队分发包（自带 Node）
 
 ```bash
-node packages/cli/build.ts --bundle
+node packages/cli/build.ts --bundle --target windows   # 只生成 Windows 分发包
+node packages/cli/build.ts --bundle --target wsl       # 只生成 WSL 分发包
 ```
 
-生成 `packages/cli/dist/windows/` 和 `packages/cli/dist/wsl/`，各含 `node`、`main.js`、
+生成 `packages/cli/dist/windows/` 或 `packages/cli/dist/wsl/`，含 `node`、`main.js`、
 `启动配置界面.cmd`（WSL 为 `.sh`）。团队用户解压后双击「启动配置界面」即可，**无需安装 Node**。
+`--target` 不写时只构建当前平台；`--target all` 才两个平台都生成。
 分发包里的 Node 默认从 nodejs.org 下载；也可以指定本地运行时：
 
 ```bash
-node packages/cli/build.ts --bundle \
-  --node-win "/mnt/d/Program Files/Node/node.exe" \
-  --node-wsl "$(which node)"
+node packages/cli/build.ts --bundle --target windows \
+  --node-win "/mnt/d/Program Files/Node/node.exe"
 ```
+
+### 单文件可执行（Node SEA）
+
+```bash
+node packages/cli/build.ts --sea --target windows   # dist/sea/windows/web-mcp-link.exe
+node packages/cli/build.ts --sea --target wsl       # dist/sea/wsl/web-mcp-link
+```
+
+每个平台单独生成一个可执行文件（内含 Node 与 CLI），同样带双击启动器，无需安装 Node。
+在 WSL 里构建 Windows 单文件时，用 `--node-win` 指定 Windows 的 `node.exe`，blob 会由它自己生成
+（Node 版本必须与目标二进制一致）。
 
 配置保存在用户目录 `~/.web-mcp-link/`（Windows：`%USERPROFILE%\.web-mcp-link\`）。
 运行时仍需本机安装 Pi（https://pi.dev）。

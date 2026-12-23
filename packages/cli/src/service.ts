@@ -1,11 +1,5 @@
 import { execFileSync } from "node:child_process";
-import {
-	existsSync,
-	mkdirSync,
-	realpathSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { LOG_DIR, SERVICE_LOG } from "./config.ts";
@@ -16,13 +10,14 @@ import {
 	SERVICE_LABEL,
 	SERVICE_NAME,
 } from "./profile.ts";
+import { selfCommand } from "./runtime.ts";
 
 const NAME = SERVICE_NAME;
 const LABEL = SERVICE_LABEL;
 /** 后台启动时要带上 profile，否则跑的是默认 profile。 */
 const PROFILE_ARGS = IS_DEFAULT_PROFILE ? [] : ["--profile", PROFILE];
-/** 当前运行的入口文件：从源码运行时是 main.ts，安装后是打包好的 main.js。 */
-const MAIN = realpathSync(process.argv[1] ?? "");
+/** 当前运行方式：SEA 时命令是可执行文件自身，不需要脚本参数。 */
+const SELF = selfCommand();
 
 /**
  * 开机后自动运行 web-mcp-link start。
@@ -147,7 +142,7 @@ function uninstallLaunchd(): void {
 }
 
 function launchdPlist(): string {
-	const args = [process.execPath, MAIN, ...PROFILE_ARGS, "start"]
+	const args = [SELF.command, ...SELF.prefix, ...PROFILE_ARGS, "start"]
 		.map((arg) => `\t\t<string>${escapeXml(arg)}</string>`)
 		.join("\n");
 	return `<?xml version="1.0" encoding="UTF-8"?>
@@ -191,7 +186,7 @@ Description=web-mcp-link
 After=network-online.target
 
 [Service]
-ExecStart="${process.execPath}" "${MAIN}"${PROFILE_ARGS.map((a) => ` ${a}`).join("")} start
+ExecStart="${SELF.command}"${SELF.prefix.map((a) => ` "${a}"`).join("")}${PROFILE_ARGS.map((a) => ` ${a}`).join("")} start
 Environment="PATH=${process.env.PATH ?? ""}"
 Restart=on-failure
 RestartSec=10
@@ -238,7 +233,8 @@ function windowsTask(): string {
 	);
 	const profileArgs =
 		PROFILE_ARGS.length > 0 ? `${PROFILE_ARGS.join(" ")} ` : "";
-	const args = `--headless "${process.execPath}" "${MAIN}" ${profileArgs}start`;
+	const prefix = SELF.prefix.map((a) => `"${a}"`).join(" ");
+	const args = `--headless "${SELF.command}"${prefix ? ` ${prefix}` : ""} ${profileArgs}start`;
 	return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo><Description>${escapeXml(NAME)}</Description></RegistrationInfo>

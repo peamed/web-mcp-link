@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { LOG_DIR } from "./config.ts";
 import { IS_DEFAULT_PROFILE, PROFILE } from "./profile.ts";
+import { selfArgs, selfCommand } from "./runtime.ts";
 
 /**
  * 不依赖 systemd 的后台运行：WSL、容器等没有用户级 systemd 的环境用这个。
@@ -57,15 +58,12 @@ export function startBackground(): number {
 		return existing;
 	}
 	mkdirSync(LOG_DIR, { recursive: true });
-	const entry = process.argv[1];
-	if (!entry || !existsSync(entry)) {
-		throw new Error("找不到启动入口，请在项目目录内运行");
-	}
+	const { command } = selfCommand();
 	const fd = openSync(BG_LOG_FILE, "a");
 	try {
 		// 子进程必须带上 profile，否则后台跑的是默认 profile
 		const profileArgs = IS_DEFAULT_PROFILE ? [] : ["--profile", PROFILE];
-		const child = spawn(process.execPath, [entry, ...profileArgs, "start"], {
+		const child = spawn(command, selfArgs(...profileArgs, "start"), {
 			detached: true,
 			stdio: ["ignore", fd, fd],
 		});

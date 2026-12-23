@@ -5,13 +5,30 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { DeviceInfo } from "../../server/src/protocol.ts";
 import { DATA_DIR, HOME_DIR, PROFILE } from "./profile.ts";
+import { isSea } from "./runtime.ts";
 
 export { DATA_DIR, PROFILE };
+
+/** 当前入口文件所在目录；SEA 单文件没有脚本文件，返回 undefined。 */
+function entryDir(): string | undefined {
+	if (isSea()) {
+		return undefined;
+	}
+	try {
+		return dirname(fileURLToPath(import.meta.url));
+	} catch {
+		return undefined;
+	}
+}
 
 /** 从源码运行时日志放在仓库的 .tmp/logs，安装为 npm 包后回落到 DATA_DIR/logs。 */
 function resolveLogDir(): string {
 	try {
-		let dir = dirname(fileURLToPath(import.meta.url));
+		const start = entryDir();
+		if (!start) {
+			return join(HOME_DIR, "logs", PROFILE);
+		}
+		let dir = start;
 		for (let depth = 0; depth < 6; depth++) {
 			const manifest = join(dir, "package.json");
 			if (existsSync(manifest)) {

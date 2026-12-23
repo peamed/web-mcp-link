@@ -75,12 +75,10 @@ const { values, positionals } = parseArgs({
 	},
 });
 
-try {
-	await main(positionals);
-} catch (error) {
+void main(positionals).catch((error) => {
 	console.error(error instanceof Error ? error.message : error);
 	process.exitCode = 1;
-}
+});
 
 async function main([command, ...args]: string[]): Promise<void> {
 	if (values.version) {
